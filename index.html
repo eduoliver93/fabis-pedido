@@ -1,1553 +1,1762 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1a1a1a">
-<title>Fabi's Grill — Order</title>
-<style>
-  * { box-sizing: border-box; }
-  html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  body {
-    margin: 0; padding: 0; height: 100%; height: 100dvh;
-    touch-action: pan-y; overscroll-behavior: none;
-    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-    background: var(--creme); color: var(--preto);
-    display: flex; flex-direction: column; overflow: hidden;
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a1a">
+  <title>Fabi's Grill — Order</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0; padding: 0; height: 100%; height: 100dvh;
+      touch-action: pan-y; overscroll-behavior: none;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--creme); color: var(--preto);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    :root {
+      --marrom: #8b5a2b; --marrom-escuro: #5c3a1a; --dourado: #c8873a;
+      --creme: #f5f0e6; --creme-escuro: #e8dfd0;
+      --preto: #1a1a1a; --preto-suave: #2a2a2a;
+      --verde: #16a34a; --verde-claro: #dcfce7; --verde-escuro: #15803d;
+      --vermelho: #dc2626; --laranja: #ea580c;
+      --azul-floor: #2563eb; --azul-floor-claro: #dbeafe;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      color: var(--creme); padding: 16px 28px;
+      border-radius: 16px; border: 2px solid var(--dourado);
+      box-shadow: 0 15px 40px rgba(0,0,0,.6);
+      font-size: 1.05rem; font-weight: 700;
+      display: flex; align-items: center; gap: 12px;
+      z-index: 9999; opacity: 0; visibility: hidden;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none; max-width: calc(100vw - 32px);
+    }
+    #toast.visivel { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+    #toast .toast-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--verde); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    #toast.erro .toast-icon { background: var(--vermelho); }
+
+    /* =========================================================
+    LOGIN — NOVA VERSÃO PREMIUM
+    ========================================================= */
+  #login-screen {
+    display: flex;
+    position: fixed; inset: 0; z-index: 999;
+    align-items: center; justify-content: center; flex-direction: column;
+    padding: calc(20px + env(safe-area-inset-top, 0px))
+            calc(20px + env(safe-area-inset-right, 0px))
+            calc(20px + env(safe-area-inset-bottom, 0px))
+            calc(20px + env(safe-area-inset-left, 0px));
+    background:
+      radial-gradient(circle at 20% 20%, rgba(200,135,58,.35) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(139,90,43,.45) 0%, transparent 50%),
+      linear-gradient(135deg, #1a1a1a 0%, #2a1a0f 40%, #5c3a1a 100%);
+    overflow: hidden;
   }
-  :root {
-    --marrom: #8b5a2b; --marrom-escuro: #5c3a1a; --dourado: #c8873a;
-    --creme: #f5f0e6; --creme-escuro: #e8dfd0;
-    --preto: #1a1a1a; --preto-suave: #2a2a2a;
-    --verde: #16a34a; --verde-claro: #dcfce7; --verde-escuro: #15803d;
-    --vermelho: #dc2626; --laranja: #ea580c;
-    --azul-floor: #2563eb; --azul-floor-claro: #dbeafe;
+
+  /* Padrão sutil de "chamas" / textura */
+  #login-screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 30%, rgba(200,135,58,.15) 0%, transparent 25%),
+      radial-gradient(circle at 85% 70%, rgba(200,135,58,.12) 0%, transparent 25%),
+      radial-gradient(circle at 50% 110%, rgba(200,135,58,.2) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 1;
   }
 
-  /* TOAST */
-  #toast {
-    position: fixed; top: 50%; left: 50%;
-    transform: translate(-50%, -50%) scale(0.8);
-    background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
-    color: var(--creme); padding: 16px 28px;
-    border-radius: 16px; border: 2px solid var(--dourado);
-    box-shadow: 0 15px 40px rgba(0,0,0,.6);
-    font-size: 1.05rem; font-weight: 700;
-    display: flex; align-items: center; gap: 12px;
-    z-index: 9999; opacity: 0; visibility: hidden;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    pointer-events: none; max-width: calc(100vw - 32px);
+  /* Linhas diagonais decorativas */
+  #login-screen::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 40px,
+      rgba(200,135,58,.04) 40px,
+      rgba(200,135,58,.04) 41px
+    );
+    pointer-events: none;
+    z-index: 1;
   }
-  #toast.visivel { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
-  #toast .toast-icon {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: var(--verde); color: #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
-    flex-shrink: 0;
+
+  .login-box {
+    position: relative; z-index: 2;
+    background: rgba(245, 240, 230, 0.92);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    padding: 40px 32px 32px;
+    border-radius: 28px;
+    border: 1px solid rgba(200, 135, 58, 0.4);
+    max-width: 400px; width: 100%;
+    text-align: center;
+    box-shadow:
+      0 30px 80px rgba(0,0,0,.5),
+      0 0 0 1px rgba(255,255,255,.05) inset,
+      0 1px 0 rgba(255,255,255,.3) inset;
+    animation: loginPopIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow: hidden;
   }
-  #toast.erro .toast-icon { background: var(--vermelho); }
 
-  /* =========================================================
-   LOGIN — NOVA VERSÃO PREMIUM
-   ========================================================= */
-#login-screen {
-  display: none;
-  position: fixed; inset: 0; z-index: 999;
-  align-items: center; justify-content: center; flex-direction: column;
-  padding: calc(20px + env(safe-area-inset-top, 0px))
-           calc(20px + env(safe-area-inset-right, 0px))
-           calc(20px + env(safe-area-inset-bottom, 0px))
-           calc(20px + env(safe-area-inset-left, 0px));
-  background:
-    radial-gradient(circle at 20% 20%, rgba(200,135,58,.35) 0%, transparent 45%),
-    radial-gradient(circle at 80% 80%, rgba(139,90,43,.45) 0%, transparent 50%),
-    linear-gradient(135deg, #1a1a1a 0%, #2a1a0f 40%, #5c3a1a 100%);
-  overflow: hidden;
-}
-
-/* Padrão sutil de "chamas" / textura */
-#login-screen::before {
-  content: '';
-  position: absolute; inset: 0;
-  background-image:
-    radial-gradient(circle at 15% 30%, rgba(200,135,58,.15) 0%, transparent 25%),
-    radial-gradient(circle at 85% 70%, rgba(200,135,58,.12) 0%, transparent 25%),
-    radial-gradient(circle at 50% 110%, rgba(200,135,58,.2) 0%, transparent 40%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Linhas diagonais decorativas */
-#login-screen::after {
-  content: '';
-  position: absolute; inset: 0;
-  background-image: repeating-linear-gradient(
-    135deg,
-    transparent 0px,
-    transparent 40px,
-    rgba(200,135,58,.04) 40px,
-    rgba(200,135,58,.04) 41px
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-
-.login-box {
-  position: relative; z-index: 2;
-  background: rgba(245, 240, 230, 0.92);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  padding: 40px 32px 32px;
-  border-radius: 28px;
-  border: 1px solid rgba(200, 135, 58, 0.4);
-  max-width: 400px; width: 100%;
-  text-align: center;
-  box-shadow:
-    0 30px 80px rgba(0,0,0,.5),
-    0 0 0 1px rgba(255,255,255,.05) inset,
-    0 1px 0 rgba(255,255,255,.3) inset;
-  animation: loginPopIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  overflow: hidden;
-}
-
-/* Brilho dourado no topo do card */
-.login-box::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    var(--dourado) 20%,
-    #f0c674 50%,
-    var(--dourado) 80%,
-    transparent 100%);
-  box-shadow: 0 0 20px var(--dourado);
-}
-
-/* Logo com brilho */
-.login-box .login-logo-wrap {
-  position: relative;
-  display: inline-block;
-  margin-bottom: 24px;
-}
-.login-box .login-logo-wrap::after {
-  content: '';
-  position: absolute; inset: -20px;
-  background: radial-gradient(circle, rgba(200,135,58,.4) 0%, transparent 70%);
-  border-radius: 50%;
-  z-index: -1;
-  animation: logoGlow 3s ease-in-out infinite;
-}
-
-@keyframes logoGlow {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.1); }
-}
-
-.login-box img {
-  max-height: 90px;
-  position: relative;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,.25));
-}
-
-.login-box h2 {
-  font-size: 1.5rem;
-  font-weight: 900;
-  margin: 0 0 6px;
-  color: var(--preto);
-  letter-spacing: -0.5px;
-  font-family: Georgia, serif;
-  font-style: italic;
-}
-.login-box .login-subtitle {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 3px;
-  color: var(--dourado);
-  text-transform: uppercase;
-  margin-bottom: 28px;
-}
-
-/* Wrapper do input com ícone */
-.login-input-wrap {
-  position: relative;
-  margin-bottom: 16px;
-}
-.login-input-wrap .input-icon {
-  position: absolute;
-  left: 16px; top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.2rem;
-  opacity: 0.6;
-  pointer-events: none;
-  transition: opacity 0.2s;
-  z-index: 1;
-}
-.login-box input {
-  width: 100%;
-  padding: 16px 16px 16px 48px;
-  border: 2px solid rgba(200, 135, 58, 0.25);
-  border-radius: 14px;
-  font-size: 1.05rem;
-  outline: none;
-  text-align: left;
-  font-weight: 600;
-  color: var(--preto);
-  font-family: inherit;
-  background: rgba(255,255,255,.7);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  -webkit-user-select: text; user-select: text;
-}
-.login-box input::placeholder {
-  color: #a89b88;
-  font-weight: 500;
-}
-.login-box input:focus {
-  border-color: var(--dourado);
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(200,135,58,.15);
-  transform: translateY(-1px);
-}
-.login-input-wrap:focus-within .input-icon {
-  opacity: 1;
-}
-
-/* Botão com gradiente animado e hover 3D */
-.login-box button {
-  position: relative;
-  width: 100%;
-  padding: 16px;
-  background: linear-gradient(135deg, var(--dourado) 0%, var(--marrom) 50%, var(--marrom-escuro) 100%);
-  background-size: 200% 200%;
-  color: #fff;
-  border: none;
-  border-radius: 14px;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-  text-shadow: 1px 1px 0 rgba(0,0,0,.3);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: inherit;
-  box-shadow:
-    0 8px 20px rgba(139,90,43,.4),
-    0 1px 0 rgba(255,255,255,.2) inset;
-  overflow: hidden;
-  animation: btnGradient 4s ease infinite;
-}
-@keyframes btnGradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-.login-box button::before {
-  content: '';
-  position: absolute; top: 0; left: -100%;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
-  transition: left 0.6s;
-}
-.login-box button:hover::before {
-  left: 100%;
-}
-.login-box button:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 12px 28px rgba(139,90,43,.5),
-    0 1px 0 rgba(255,255,255,.3) inset;
-}
-.login-box button:active {
-  transform: translateY(0);
-  box-shadow: 0 4px 12px rgba(139,90,43,.4);
-}
-.login-box button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-  animation: none;
-}
-
-/* Rodapé do card */
-.login-footer {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(200,135,58,.2);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #a89b88;
-  text-transform: uppercase;
-}
-.login-footer strong {
-  color: var(--marrom-escuro);
-}
-
-/* Versão do app no canto */
-.login-version {
-  position: absolute;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 3px;
-  color: rgba(245, 240, 230, 0.4);
-  text-transform: uppercase;
-}
-
-@keyframes loginPopIn {
-  0% { transform: scale(.9) translateY(20px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-
-/* Responsivo */
-@media (max-width: 400px) {
-  .login-box { padding: 32px 24px 24px; }
-  .login-box img { max-height: 70px; }
-  .login-box h2 { font-size: 1.3rem; }
-}
-
-  /* APP */
-  #app-principal {
-    display: none; flex-direction: column;
-    height: 100%; height: 100dvh; width: 100%;
-    opacity: 0; transition: opacity 0.4s ease; overflow: hidden;
+  /* Brilho dourado no topo do card */
+  .login-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      var(--dourado) 20%,
+      #f0c674 50%,
+      var(--dourado) 80%,
+      transparent 100%);
+    box-shadow: 0 0 20px var(--dourado);
   }
-  #app-principal.visivel { opacity: 1; }
 
-  /* HEADER */
-  header {
-    background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
-    padding: 14px 20px;
-    padding-top: calc(14px + env(safe-area-inset-top, 0px));
-    padding-left: calc(20px + env(safe-area-inset-left, 0px));
-    padding-right: calc(20px + env(safe-area-inset-right, 0px));
-    box-shadow: 0 3px 12px rgba(0,0,0,.35);
-    flex-shrink: 0; border-bottom: 3px solid var(--dourado);
-    display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
+  /* Logo com brilho */
+  .login-box .login-logo-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 24px;
   }
-  header::before {
-    content: ''; position: absolute; top: -60px; right: -60px;
-    width: 180px; height: 180px;
-    background: radial-gradient(circle, var(--dourado) 0%, transparent 70%);
-    opacity: .25; border-radius: 50%; pointer-events: none;
+  .login-box .login-logo-wrap::after {
+    content: '';
+    position: absolute; inset: -20px;
+    background: radial-gradient(circle, rgba(200,135,58,.4) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: -1;
+    animation: logoGlow 3s ease-in-out infinite;
   }
-  header .logo-fabis {
-    max-height: 72px; max-width: 100%; width: auto; height: auto;
-    display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,.5));
-    position: relative; z-index: 1;
+
+  @keyframes logoGlow {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
   }
-  .header-avatar {
-    position: absolute; top: 50%; right: calc(16px + env(safe-area-inset-right, 0px));
+
+  .login-box img {
+    max-height: 90px;
+    position: relative;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,.25));
+  }
+
+  .login-box h2 {
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: var(--preto);
+    letter-spacing: -0.5px;
+    font-family: Georgia, serif;
+    font-style: italic;
+  }
+  .login-box .login-subtitle {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--dourado);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  /* Wrapper do input com ícone */
+  .login-input-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .login-input-wrap .input-icon {
+    position: absolute;
+    left: 16px; top: 50%;
     transform: translateY(-50%);
-    width: 44px; height: 44px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    border: 2px solid var(--creme);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.2rem; font-weight: 800; color: var(--creme);
-    cursor: pointer; z-index: 5; overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    font-size: 1.2rem;
+    opacity: 0.6;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 1;
   }
-  .header-avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
-  .menu-btn {
-    position: absolute; top: 50%; left: calc(16px + env(safe-area-inset-left, 0px));
-    transform: translateY(-50%); width: 44px; height: 44px;
-    background: rgba(200,135,58,.15); border: 2px solid var(--dourado);
-    border-radius: 12px; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: all .2s; z-index: 5; padding: 0;
-  }
-  .menu-btn:hover { background: var(--dourado); transform: translateY(-50%) scale(1.05); }
-  .menu-btn:hover .hamburger span { background: var(--preto); }
-  .menu-btn .hamburger { display: flex; flex-direction: column; gap: 4px; }
-  .menu-btn .hamburger span { display: block; width: 20px; height: 2.5px; background: var(--dourado); border-radius: 2px; transition: background .2s; }
-
-  /* WELCOME */
-  .welcome-bar {
-    text-align: center; padding: 12px 16px 6px;
-    font-size: 1.1rem; font-weight: 800;
-    color: var(--marrom-escuro); background: var(--creme);
-    flex-shrink: 0;
-  }
-  .welcome-bar span { color: var(--dourado); }
-
-  /* SYNC */
-  .sync-status {
-    position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px));
-    font-size: .75rem; font-weight: 700;
-    padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
-    z-index: 100; transition: opacity .3s; color: #fff;
-  }
-  .sync-status.online { background: var(--verde); }
-  .sync-status.saving { background: var(--dourado); }
-  .sync-status.offline { background: var(--vermelho); }
-  .sync-status.oculto { opacity: 0; }
-
-  /* TABS */
-  .tabs {
-    display: flex; gap: 6px; padding: 12px 14px; background: var(--preto-suave);
-    border-bottom: 3px solid var(--dourado); overflow-x: auto; flex-shrink: 0; scrollbar-width: thin;
-  }
-  .tabs::-webkit-scrollbar { height: 5px; }
-  .tabs::-webkit-scrollbar-thumb { background: var(--marrom); border-radius: 3px; }
-  .tab {
-    flex-shrink: 0; padding: 9px 16px; border-radius: 24px; border: 2px solid var(--marrom);
-    background: transparent; color: var(--creme-escuro); font-size: .84rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; transition: all .25s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .tab:hover { background: rgba(200,135,58,.15); border-color: var(--dourado); }
-  .tab.ativa {
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    color: var(--preto); border-color: var(--creme);
-    box-shadow: 0 2px 8px rgba(200,135,58,.5); font-weight: 800; transform: scale(1.02);
-  }
-  .tab .badge {
-    display: inline-block; background: var(--verde); color: #fff;
-    font-size: .7rem; font-weight: 800; padding: 2px 8px;
-    border-radius: 999px; margin-left: 6px; box-shadow: 0 0 0 2px rgba(255,255,255,.3);
-  }
-  /* Aba Floor */
-  .tab.tab-floor { border-color: var(--azul-floor); background: rgba(37,99,235,.15); color: #93c5fd; }
-  .tab.tab-floor:hover { background: rgba(37,99,235,.3); border-color: #60a5fa; }
-  .tab.tab-floor.ativa {
-    background: linear-gradient(135deg, var(--azul-floor), #1d4ed8);
-    color: #fff; border-color: #fff;
-    box-shadow: 0 2px 10px rgba(37,99,235,.6);
-  }
-  .tab.tab-floor .badge { background: var(--dourado); }
-
-  /* TOOLBAR */
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px;
-    background: var(--creme); border-bottom: 2px solid var(--creme-escuro); flex-shrink: 0;
-  }
-  .toolbar input[type="search"] {
-    flex: 1; min-width: 160px; padding: 10px 14px; border: 2px solid var(--creme-escuro);
-    border-radius: 10px; font-size: .95rem; background: #fff; outline: none; color: var(--preto);
+  .login-box input {
+    width: 100%;
+    padding: 16px 16px 16px 48px;
+    border: 2px solid rgba(200, 135, 58, 0.25);
+    border-radius: 14px;
+    font-size: 1.05rem;
+    outline: none;
+    text-align: left;
+    font-weight: 600;
+    color: var(--preto);
+    font-family: inherit;
+    background: rgba(255,255,255,.7);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     -webkit-user-select: text; user-select: text;
   }
-  .toolbar input[type="search"]:focus { border-color: var(--marrom); }
-  .toolbar button {
-    padding: 10px 16px; border: none; border-radius: 10px; font-size: .9rem;
-    font-weight: 700; cursor: pointer; background: var(--creme-escuro); color: var(--marrom-escuro);
+  .login-box input::placeholder {
+    color: #a89b88;
+    font-weight: 500;
   }
-  .toolbar button.danger { background: var(--preto); color: var(--creme); }
-
-  /* MAIN */
-  main {
-    flex: 1; min-height: 0;
-    padding: 14px 16px 30px;
-    padding-left: calc(16px + env(safe-area-inset-left, 0px));
-    padding-right: calc(16px + env(safe-area-inset-right, 0px));
-    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
-    overflow-y: auto; -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+  .login-box input:focus {
+    border-color: var(--dourado);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(200,135,58,.15);
+    transform: translateY(-1px);
   }
-  .item {
-    display: flex; align-items: center; gap: 12px; background: #fff;
-    border: 2px solid var(--creme-escuro); border-radius: 14px;
-    padding: 12px 14px; margin-bottom: 10px;
-  }
-  .item.selecionado { border-color: var(--verde); background: linear-gradient(to right, #f0fdf4, #dcfce7); }
-  .item.selecionado.floor-sel { border-color: var(--azul-floor); background: linear-gradient(to right, #eff6ff, #dbeafe); }
-  .item .info { flex: 1; min-width: 0; }
-  .item .nome { font-weight: 700; font-size: .96rem; color: var(--preto); }
-  .item .pt { font-size: .72rem; color: #8a7d68; margin-top: 2px; font-style: italic; }
-  .check {
-    width: 28px; height: 28px; border-radius: 8px; border: 2.5px solid var(--creme-escuro);
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    color: transparent; background: #fff; flex-shrink: 0;
-  }
-  .item.selecionado .check { background: var(--verde); border-color: var(--verde-escuro); color: #fff; }
-  .item.selecionado.floor-sel .check { background: var(--azul-floor); border-color: #1d4ed8; }
-  .qty { display: flex; align-items: center; gap: 5px; }
-  .qty button { width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--creme-escuro); background: var(--creme); font-weight: 800; cursor: pointer; }
-  .qty input { width: 50px; text-align: center; border: 2px solid var(--creme-escuro); border-radius: 9px; font-weight: 800; }
-  .item.selecionado .qty input { border-color: var(--verde); }
-  .item.selecionado.floor-sel .qty input { border-color: var(--azul-floor); }
-
-  .tag-box {
-    display: inline-block; font-size: .62rem; font-weight: 800;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    color: #fff; padding: 2px 7px; border-radius: 4px;
-    margin-left: 6px; vertical-align: middle; letter-spacing: .5px;
-    text-shadow: 1px 1px 0 rgba(0,0,0,.2);
-  }
-  /* Tag especial FLOOR */
-  .tag-floor {
-    background: linear-gradient(135deg, var(--azul-floor), #1d4ed8);
-    color: #fff;
+  .login-input-wrap:focus-within .input-icon {
+    opacity: 1;
   }
 
-  .vazio {
-    text-align: center; padding: 40px 20px;
-    color: #a89b88; font-size: .95rem; font-style: italic; font-weight: 600;
-  }
-
-  #lista.transitioning { opacity: .5; transform: translateY(6px); transition: opacity .1s ease, transform .1s ease; }
-  #lista.entrando { opacity: 1; transform: translateY(0); transition: opacity .25s ease, transform .25s ease; }
-
-  /* FOOTER */
-  footer {
-    background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
-    color: var(--creme); padding: 14px 18px;
-    padding-left: calc(18px + env(safe-area-inset-left, 0px));
-    padding-right: calc(18px + env(safe-area-inset-right, 0px));
-    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    display: flex; align-items: center; gap: 14px;
-    border-top: 3px solid var(--dourado);
-    flex-shrink: 0; position: relative; z-index: 10;
-  }
-  footer .resumo { flex: 1; font-size: .9rem; }
-  footer .resumo strong { font-size: 1.2rem; color: var(--verde); }
-  footer button {
-    padding: 13px 22px; border: 2px solid var(--creme); border-radius: 12px;
-    font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    color: var(--creme); cursor: pointer;
-  }
-  footer button:disabled { background: #4a4a4a; border-color: #666; color: #999; }
-
-  /* MODAIS */
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(26,26,26,.75);
-    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
-    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
-    z-index: 50;
-  }
-  .modal-bg.aberto { display: flex; }
-  .modal {
-    background: var(--creme); border-radius: 18px; max-width: 560px; width: 100%;
-    max-height: calc(88vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: calc(88dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6);
-    border: 3px solid var(--dourado); animation: popIn .35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  @keyframes popIn { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .modal header {
-    background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
-    border-bottom: 3px solid var(--dourado); display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 14px 16px 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px));
-  }
-  .modal header .logo-fabis { max-height: 48px; margin-bottom: 2px; }
-  .modal header .subtitulo {
-    color: var(--dourado); font-size: .7rem; font-weight: 800;
-    letter-spacing: 2px; text-transform: uppercase;
-    margin: 8px 0 0; text-align: center;
-  }
-  .modal .conteudo { padding: 18px; overflow: auto; }
-  .modal pre {
-    background: #fff; padding: 14px; border-radius: 10px; white-space: pre-wrap;
-    font-size: .93rem; line-height: 1.65; font-family: inherit; margin: 0;
-    border: 2px solid var(--creme-escuro);
-  }
-  .modal .acoes {
-    padding: 14px 18px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    display: flex; gap: 8px; justify-content: flex-end;
-    border-top: 2px solid var(--creme-escuro); background: var(--creme);
-  }
-  .modal .acoes button { padding: 11px 18px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
-  .modal .acoes .fechar { background: var(--creme-escuro); color: var(--marrom-escuro); }
-  .modal .acoes .copiar { background: linear-gradient(135deg, var(--dourado), var(--marrom)); color: var(--creme); }
-  .modal .acoes .confirmar {
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    color: var(--creme); padding: 11px 18px; border-radius: 10px;
-    border: none; font-weight: 700; cursor: pointer;
-    transition: transform .15s, box-shadow .15s;
-  }
-  .modal .acoes .confirmar:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,135,58,.4); }
-
-  /* FORNECEDORES */
-  .supplier-section { padding: 14px 18px 18px; border-top: 2px solid var(--creme-escuro); }
-  .supplier-label { font-size: .72rem; font-weight: 800; letter-spacing: 2px; color: var(--marrom-escuro); text-align: center; margin-bottom: 12px; }
-  .supplier-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .supplier-btn {
-    padding: 14px 10px; border-radius: 14px; border: 2px solid var(--creme-escuro);
-    background: #fff; cursor: pointer; display: flex; flex-direction: column;
-    align-items: center; gap: 8px; font-weight: 800; color: var(--marrom-escuro);
-  }
-  .supplier-btn img { width: 48px; height: 48px; border-radius: 50%; background: #fff; padding: 3px; }
-  .supplier-btn.whatsapp-btn { background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; border-color: #128C7E; }
-
-  /* CONFIRM */
-  .confirm-bg {
-    position: fixed; inset: 0; background: rgba(26,26,26,.7);
-    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
-    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
-    z-index: 200;
-  }
-  .confirm-bg.aberto { display: flex; }
-  .confirm-box {
-    background: var(--creme); border-radius: 24px; max-width: 400px; width: 100%;
-    max-height: calc(92vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    overflow: hidden; box-shadow: 0 25px 70px rgba(0,0,0,.5);
-    animation: popIn .4s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center; position: relative;
-    display: flex; flex-direction: column;
-  }
-  .confirm-box .top {
-    background: linear-gradient(135deg, #2a1a0f 0%, #1a1a1a 100%);
-    padding: 24px 20px 20px; border-bottom: 1px solid rgba(200,135,58,.3);
-  }
-  .confirm-box .top img { max-height: 40px; margin-bottom: 10px; }
-  .confirm-box .top .sub { font-size: .65rem; font-weight: 800; letter-spacing: 3px; color: var(--dourado); text-transform: uppercase; }
-  .confirm-box .body { padding: 28px 24px 20px; background: #fff; overflow-y: auto; }
-  .confirm-box .icon-warn {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, #fee2e2, #fecaca); border: 4px solid #fff;
-    box-shadow: 0 8px 24px rgba(220,38,38,.25), inset 0 0 0 2px #dc2626;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2.2rem; margin: 0 auto 20px;
-  }
-  .confirm-box h2 { margin: 0 0 10px; font-size: 1.3rem; font-weight: 800; }
-  .confirm-box p { margin: 0 0 8px; font-size: .9rem; color: #6b6355; }
-  .confirm-box .acoes {
-    padding: 16px 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-    display: flex; gap: 12px; background: #fff;
-  }
-  .confirm-box .acoes button {
-    flex: 1; padding: 15px 18px; border-radius: 14px; border: none;
-    font-size: .95rem; font-weight: 800; cursor: pointer;
-  }
-  .confirm-box .acoes .cancelar { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
-  .confirm-box .acoes .confirmar { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
-
-  .repeat-items-list {
-    text-align: left; background: #fff; border-radius: 12px;
-    padding: 10px 12px 10px 32px; margin: 14px 0 0;
-    max-height: 200px; overflow-y: auto;
-    border: 2px solid var(--creme-escuro); list-style: disc;
-  }
-  .repeat-items-list li { font-size: .88rem; padding: 5px 0; color: #4b5563; font-weight: 600; line-height: 1.4; }
-  .repeat-items-list li::marker { color: var(--dourado); }
-
-  .confirm-count {
-    font-weight: 800; color: var(--marrom-escuro); font-size: 1rem;
-    margin-top: 14px !important; padding: 10px 16px;
-    background: var(--creme-escuro); border-radius: 10px; display: inline-block;
-  }
-
-  /* ESTOQUE */
-  .estoque-list {
-    background: #fff; border-radius: 12px; border: 2px solid var(--creme-escuro);
-    max-height: 300px; overflow-y: auto; text-align: left; margin-top: 10px;
-    list-style: none; padding: 0;
-  }
-  .estoque-item {
-    display: flex; justify-content: space-between; padding: 12px 14px;
-    border-bottom: 1px solid var(--creme-escuro); font-size: .9rem;
-  }
-  .estoque-item:last-child { border-bottom: none; }
-  .estoque-item .qtd {
-    font-weight: 800; color: var(--verde-escuro); background: var(--verde-claro);
-    padding: 2px 8px; border-radius: 6px;
-  }
-  .estoque-info { font-size: .85rem; color: #6b6355; margin-bottom: 16px; text-align: center; }
-
-  /* PERFIL */
-  .profile-content { text-align: center; padding: 10px 0; }
-  .profile-photo-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 16px; }
-  .profile-photo {
-    width: 100%; height: 100%; border-radius: 50%;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 3rem; font-weight: 800; color: var(--creme);
-    border: 4px solid var(--creme-escuro); box-shadow: 0 8px 24px rgba(0,0,0,.15);
-    object-fit: cover;
-  }
-  .btn-change-photo {
-    margin-top: 10px; padding: 10px 20px; border-radius: 10px; border: none;
-    background: var(--creme-escuro); color: var(--marrom-escuro); font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 8px;
-  }
-  .profile-name { font-size: 1.4rem; font-weight: 800; color: var(--preto); margin-top: 10px; }
-
-  /* ABOUT */
-  .about-content { text-align: center; padding: 8px 0; }
-  .about-content .icon-about {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2.2rem; margin: 0 auto 18px;
-    box-shadow: 0 6px 20px rgba(200,135,58,.4); color: var(--creme);
-    border: 3px solid var(--creme-escuro);
-  }
-  .about-content h2 {
-    margin: 0 0 6px; font-size: 1.5rem; font-weight: 900;
-    color: var(--preto); font-family: Georgia, serif; font-style: italic; letter-spacing: -.5px;
-  }
-  .about-content h2 .apostrofo { color: var(--dourado); }
-  .about-content .local {
-    font-size: .78rem; font-weight: 700; letter-spacing: 3px;
-    color: var(--dourado); text-transform: uppercase; margin-bottom: 20px;
-  }
-  .about-content .dev-photo {
-    width: 110px; height: 110px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 14px; padding: 4px;
-    box-shadow: 0 6px 20px rgba(200,135,58,.4);
-    border: 3px solid var(--creme-escuro);
-  }
-  .about-content .dev-photo img {
-    width: 100%; height: 100%; border-radius: 50%;
-    object-fit: cover; display: block; border: 2px solid var(--creme);
-  }
-  .about-content .dev-name { text-align: center; margin-bottom: 18px; }
-  .about-content .dev-name .dev-label {
-    font-size: .68rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 2px; color: var(--dourado); margin-bottom: 4px;
-  }
-  .about-content .dev-name .dev-value {
-    font-size: 1.05rem; font-weight: 800; color: var(--preto); line-height: 1.3;
-  }
-  .about-content .dev-name .dev-value small {
-    display: block; font-size: .78rem; color: #8a7d68;
-    font-weight: 600; font-style: italic; margin-top: 2px;
-  }
-  .about-content .version-badge {
-    display: inline-block;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    color: var(--creme); font-size: .78rem; font-weight: 800;
-    padding: 6px 16px; border-radius: 999px; letter-spacing: 1.5px;
-    text-shadow: 1px 1px 0 rgba(0,0,0,.3);
-    box-shadow: 0 3px 10px rgba(200,135,58,.4); margin-top: 8px;
-  }
-  .about-content .footer-note {
-    margin-top: 16px; font-size: .72rem; color: #a89b88;
-    font-style: italic; line-height: 1.5;
-  }
-  .confirm-box.about-modal { max-width: 440px; }
-  .confirm-box.about-modal .icon-warn { display: none; }
-  .confirm-box.about-modal .top { padding: 20px; }
-
-  /* SIDEBAR */
-  .sidebar-bg {
-    position: fixed; inset: 0; background: rgba(26,26,26,.6);
-    backdrop-filter: blur(3px); display: none; z-index: 300;
-  }
-  .sidebar-bg.aberto { display: block; }
-  .sidebar {
-    position: fixed; top: 0; left: 0; width: 300px; max-width: 85vw;
-    height: 100%; height: 100dvh;
-    background: var(--creme); box-shadow: 4px 0 30px rgba(0,0,0,.4);
-    border-right: 3px solid var(--dourado); z-index: 301;
-    display: flex; flex-direction: column; transform: translateX(-100%);
-    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-  }
-  .sidebar-bg.aberto .sidebar { transform: translateX(0); }
-  .sidebar-header {
-    background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
-    padding: 20px; border-bottom: 3px solid var(--dourado);
+  /* Botão com gradiente animado e hover 3D */
+  .login-box button {
     position: relative;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--dourado) 0%, var(--marrom) 50%, var(--marrom-escuro) 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: inherit;
+    box-shadow:
+      0 8px 20px rgba(139,90,43,.4),
+      0 1px 0 rgba(255,255,255,.2) inset;
+    overflow: hidden;
+    animation: btnGradient 4s ease infinite;
   }
-  .sidebar-header img { max-height: 42px; margin-bottom: 8px; }
-  .sidebar-header .sub { font-size: .68rem; font-weight: 700; letter-spacing: 3px; color: var(--dourado); text-transform: uppercase; }
-  .sidebar-header .fechar {
-    position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
-    background: rgba(255,255,255,.1); border: none; border-radius: 50%;
-    color: var(--creme); font-size: 1.3rem; cursor: pointer;
+  @keyframes btnGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
   }
-  .sidebar-body { flex: 1; padding: 12px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .sidebar-item {
-    display: flex; align-items: center; gap: 14px; padding: 14px 20px;
-    cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;
+  .login-box button::before {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+    transition: left 0.6s;
   }
-  .sidebar-item:hover { background: var(--creme-escuro); }
-  .sidebar-item .icone {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--dourado), var(--marrom));
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    box-shadow: 0 2px 6px rgba(200,135,58,.3); overflow: hidden; padding: 6px;
+  .login-box button:hover::before {
+    left: 100%;
   }
-  .sidebar-item .icone img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .sidebar-item .texto { flex: 1; }
-  .sidebar-item .texto .titulo { font-weight: 700; font-size: .95rem; color: var(--preto); }
-  .sidebar-item .texto .desc { font-size: .72rem; color: #8a7d68; }
-  .sidebar-divider { height: 1px; background: var(--creme-escuro); margin: 8px 20px; }
-  .lang-switch { display: flex; gap: 8px; padding: 12px 20px; align-items: center; }
-  .lang-switch .label { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .lang-switch .label img { width: 100%; height: 100%; object-fit: contain; }
-  .lang-btn {
-    flex: 1; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--creme-escuro);
-    background: #fff; font-weight: 800; cursor: pointer; color: var(--marrom-escuro);
+  .login-box button:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 28px rgba(139,90,43,.5),
+      0 1px 0 rgba(255,255,255,.3) inset;
   }
-  .lang-btn.ativa { background: linear-gradient(135deg, var(--dourado), var(--marrom)); color: var(--creme); }
-  .sidebar-footer {
-    padding: 14px 20px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    border-top: 2px solid var(--creme-escuro); font-size: .72rem; color: #a89b88; text-align: center;
+  .login-box button:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(139,90,43,.4);
+  }
+  .login-box button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    animation: none;
   }
 
-  @media (max-width: 360px) {
-    header { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
-    header .logo-fabis { max-height: 48px; }
-    .header-avatar, .menu-btn { width: 38px; height: 38px; }
-    .menu-btn .hamburger span { width: 17px; }
-    .welcome-bar { font-size: .95rem; padding: 10px 12px 4px; }
-    .tabs { padding: 8px 10px; gap: 4px; }
-    .tab { padding: 7px 12px; font-size: .78rem; }
-    .toolbar { padding: 10px 12px; }
-    .toolbar input[type="search"] { font-size: .88rem; padding: 9px 12px; }
-    .item { padding: 10px 12px; gap: 10px; }
-    .item .nome { font-size: .9rem; }
-    .item .pt { font-size: .68rem; }
-    .check { width: 24px; height: 24px; }
-    .qty input { width: 42px; }
-    .qty button { width: 30px; height: 30px; font-size: .9rem; }
-    footer { padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
-    footer .resumo { font-size: .82rem; }
-    footer .resumo strong { font-size: 1.05rem; }
-    footer button { padding: 11px 16px; font-size: .9rem; }
-    .confirm-box .acoes { padding: 12px 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-    .supplier-buttons { grid-template-columns: 1fr; }
+  /* Rodapé do card */
+  .login-footer {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(200,135,58,.2);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #a89b88;
+    text-transform: uppercase;
   }
-  @media (min-width: 481px) {
-    header .logo-fabis { max-height: 80px; }
-    .item { padding: 14px 16px; }
-    .item .nome { font-size: 1rem; }
-    .item .pt { font-size: .76rem; }
-    .tab { padding: 10px 18px; font-size: .88rem; }
-    .qty input { width: 56px; }
+  .login-footer strong {
+    color: var(--marrom-escuro);
   }
-  @media (min-width: 768px) {
-    body { background: #d9cfbe; align-items: center; justify-content: center; }
+
+  /* Versão do app no canto */
+  .login-version {
+    position: absolute;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: rgba(245, 240, 230, 0.4);
+    text-transform: uppercase;
+  }
+
+  @keyframes loginPopIn {
+    0% { transform: scale(.9) translateY(20px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  /* Responsivo */
+  @media (max-width: 400px) {
+    .login-box { padding: 32px 24px 24px; }
+    .login-box img { max-height: 70px; }
+    .login-box h2 { font-size: 1.3rem; }
+  }
+
+    /* APP */
     #app-principal {
-      max-width: 720px; margin: 0 auto; height: 100dvh;
-      box-shadow: 0 0 60px rgba(0,0,0,.15);
-      border-left: 1px solid rgba(0,0,0,.08);
-      border-right: 1px solid rgba(0,0,0,.08);
+      display: none; flex-direction: column;
+      height: 100%; height: 100dvh; width: 100%;
+      opacity: 0; transition: opacity 0.4s ease; overflow: hidden;
     }
-    #login-screen { padding: 40px; }
-    .modal { max-width: 600px; }
-    .confirm-box { max-width: 440px; }
-    .tabs::-webkit-scrollbar { height: 6px; }
-  }
-  @media (max-height: 480px) and (orientation: landscape) {
-    header { padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; }
-    header .logo-fabis { max-height: 40px; }
-    .header-avatar, .menu-btn { width: 36px; height: 36px; }
-    .welcome-bar { padding: 6px 12px 2px; font-size: .9rem; }
-    .tabs { padding: 6px 10px; }
-    .tab { padding: 6px 12px; font-size: .76rem; }
-    .toolbar { padding: 8px 12px; }
-    footer { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-    footer button { padding: 10px 16px; font-size: .88rem; }
-    footer .resumo { font-size: .82rem; }
-    footer .resumo strong { font-size: 1.05rem; }
-    .modal { max-height: calc(94vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-    .confirm-box { max-height: calc(94vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  }
-</style>
-</head>
-<body>
+    #app-principal.visivel { opacity: 1; }
 
-<div id="toast">
-  <div class="toast-icon">✓</div>
-  <span id="toast-text">Pedido copiado!</span>
-</div>
-
-<div id="login-screen">
-  <div class="login-box">
-    <div class="login-logo-wrap">
-      <img src="logo-fabis.png" alt="Fabi's Grill">
-    </div>
-    <h2>Fabi<span style="color:var(--dourado)">'</span>s Grill</h2>
-    <div class="login-subtitle">Staff Access</div>
-
-    <div class="login-input-wrap">
-      <span class="input-icon">👤</span>
-      <input type="text" id="input-staff-name" placeholder="Enter your name" autocomplete="off">
-    </div>
-
-    <button id="btn-enter">Start</button>
-
-    <div class="login-footer">
-      <strong>Temple Bar</strong> · Dublin
-    </div>
-  </div>
-  <div class="login-version">Fabi's Grill · V1.0</div>
-</div>
-
-<div id="app-principal">
-  <div class="sync-status oculto" id="syncStatus" data-i18n="synced">Synced</div>
-
-  <header>
-    <button class="menu-btn" id="menuBtn">
-      <div class="hamburger"><span></span><span></span><span></span><span></span></div>
-    </button>
-    <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
-
-    <div class="header-avatar" id="headerAvatar" title="View Profile">
-      <img id="headerAvatarImg" src="">
-      <span id="headerAvatarInitials"></span>
-    </div>
-  </header>
-
-  <div class="welcome-bar">👋 <span id="welcome-text">Welcome!</span></div>
-
-  <div class="tabs" id="tabs"></div>
-
-  <div class="toolbar">
-    <input type="search" id="busca" placeholder="Search item..." data-i18n-placeholder="searchPlaceholder">
-    <button id="btnLimpar" class="danger" data-i18n="clearAll">Clear all</button>
-  </div>
-
-  <main id="lista"></main>
-
-  <footer>
-    <div class="resumo"><strong id="totalItens">0</strong> <span data-i18n="itemsSelected">items selected</span></div>
-    <button id="btnVerPedido" disabled data-i18n="viewOrder">View order</button>
-  </footer>
-
-  <!-- MODAL RESUMO -->
-  <div class="modal-bg" id="modalBg">
-    <div class="modal">
-      <header>
-        <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
-        <p class="subtitulo" data-i18n="orderSummary">Order Summary</p>
-      </header>
-      <div class="conteudo"><pre id="textoPedido"></pre></div>
-      <div class="acoes">
-        <button class="fechar" id="btnFechar" data-i18n="close">Close</button>
-        <button class="copiar" id="btnCopiar" data-i18n="copy">Copy</button>
-      </div>
-      <div class="supplier-section">
-        <div class="supplier-label" data-i18n="sendTo">📲 Send order to:</div>
-        <div class="supplier-buttons">
-          <button class="supplier-btn whatsapp-btn" data-supplier="ercan"><img src="logo-fabis.png">Ercan</button>
-          <button class="supplier-btn whatsapp-btn" data-supplier="sysco"><img src="icons/sysco.png">Sysco</button>
-          <button class="supplier-btn whatsapp-btn" data-supplier="musgrave"><img src="icons/musgrave.png">Musgrave</button>
-          <button class="supplier-btn whatsapp-btn" data-supplier="freshpoint"><img src="icons/freshpoint.png">Freshpoint</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL ESTOQUE -->
-  <div class="modal-bg" id="estoqueBg">
-    <div class="modal">
-      <header>
-        <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
-        <p class="subtitulo" data-i18n="stockTitle">📦 Stock / Estoque</p>
-      </header>
-      <div class="conteudo">
-        <div class="estoque-info" id="estoqueInfo"></div>
-        <ul class="estoque-list" id="estoqueList"></ul>
-      </div>
-      <div class="acoes" style="justify-content: space-between;">
-        <button class="fechar" id="btnEstoqueClose" data-i18n="close" style="flex: 1;">Close</button>
-        <button class="confirmar" id="btnEstoqueLimpar" style="flex: 1;" data-i18n="markReceived">Mark as Received</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PERFIL -->
-  <div class="modal-bg" id="profileBg">
-    <div class="modal">
-      <header>
-        <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
-        <p class="subtitulo" data-i18n="staffProfile">Staff Profile</p>
-      </header>
-      <div class="conteudo">
-        <div class="profile-content">
-          <div class="profile-photo-wrap">
-            <img id="profileImg" class="profile-photo" style="display: none;">
-            <div id="profileInitials" class="profile-photo"></div>
-          </div>
-          <div class="profile-name" id="profileName">Name</div>
-
-          <button class="btn-change-photo" id="btnChangePhoto">
-            📷 <span data-i18n="changePhoto">Change Photo</span>
-          </button>
-          <input type="file" id="fileInput" accept="image/*" style="display: none;">
-        </div>
-      </div>
-      <div class="acoes">
-        <button class="fechar" id="btnProfileClose" data-i18n="close" style="flex: 1;">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL CLEAR ALL -->
-  <div class="confirm-bg" id="confirmBg">
-    <div class="confirm-box">
-      <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="confirmAction">Confirm</div></div>
-      <div class="body">
-        <div class="icon-warn">⚠️</div>
-        <h2 data-i18n="clearTitle">Clear all items?</h2>
-        <p data-i18n="clearDesc">This will remove all selected items.</p>
-        <p class="confirm-count" id="confirmCount"></p>
-      </div>
-      <div class="acoes">
-        <button class="cancelar" id="btnConfirmCancel" data-i18n="cancel">Cancel</button>
-        <button class="confirmar" id="btnConfirmOk" data-i18n="clearAll">Clear all</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL REPEAT -->
-  <div class="confirm-bg" id="repeatBg">
-    <div class="confirm-box repeat-modal">
-      <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="attention">Attention</div></div>
-      <div class="body">
-        <div class="icon-warn">💡</div>
-        <h2 data-i18n="repeatTitle">Repeat Items?</h2>
-        <p data-i18n="repeatDesc">The following items were already ordered in your last order:</p>
-        <ul class="repeat-items-list" id="repeatItemsList"></ul>
-      </div>
-      <div class="acoes">
-        <button class="cancelar" id="btnRepeatCancel" data-i18n="review">Review</button>
-        <button class="confirmar" id="btnRepeatOk" data-i18n="confirmSend">Yes, Send</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL LOGOUT -->
-  <div class="confirm-bg" id="logoutBg">
-    <div class="confirm-box">
-      <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="logout">Logout</div></div>
-      <div class="body">
-        <div class="icon-warn">🚪</div>
-        <h2 data-i18n="logoutTitle">Log out?</h2>
-        <p data-i18n="logoutDesc">Are you sure you want to change user?</p>
-      </div>
-      <div class="acoes">
-        <button class="cancelar" id="btnLogoutCancel" data-i18n="cancel">Cancel</button>
-        <button class="confirmar" id="btnLogoutOk" data-i18n="logout">Logout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL ABOUT -->
-  <div class="confirm-bg" id="aboutBg">
-    <div class="confirm-box about-modal">
-      <div class="top">
-        <img src="logo-fabis.png" alt="Fabi's Grill">
-        <div class="sub" data-i18n="about">About</div>
-      </div>
-      <div class="body">
-        <div class="about-content">
-          <div class="icon-about">🔥</div>
-          <h2>Fabi<span class="apostrofo">'</span>s Grill</h2>
-          <div class="local">Temple Bar · Dublin</div>
-
-          <div class="dev-photo">
-            <img src="eduardo.jpg" alt="Eduardo Oliveira">
-          </div>
-
-          <div class="dev-name">
-            <div class="dev-label">Developed by</div>
-            <div class="dev-value">EOTECH <small>Eduardo Oliveira</small></div>
-          </div>
-
-          <div class="version-badge">VERSION 1.0</div>
-
-          <div class="footer-note">
-            © 2026 Fabi's Grill · All rights reserved<br>
-            Made with 🔥 in Dublin
-          </div>
-        </div>
-      </div>
-      <div class="acoes">
-        <button class="confirmar" id="btnAboutOk" style="background: linear-gradient(135deg, var(--dourado), var(--marrom)); box-shadow: 0 3px 10px rgba(200,135,58,.4);">
-          <span data-i18n="close">Close</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="sidebar-bg" id="sidebarBg">
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <button class="fechar" id="btnSidebarClose">×</button>
-        <img src="logo-fabis.png" alt="Fabi's Grill">
-        <div class="sub" data-i18n="menu">Menu</div>
-      </div>
-      <div class="sidebar-body">
-        <button class="sidebar-item" id="menuSearch">
-          <div class="icone"><img src="icons/icon-search.png" alt="Search"></div>
-          <div class="texto"><div class="titulo" data-i18n="searchItems">Search Items</div></div>
-        </button>
-
-        <button class="sidebar-item" id="menuStock">
-          <div class="icone" style="background: linear-gradient(135deg, var(--verde), var(--verde-escuro));"><span style="font-size: 1.2rem;">📦</span></div>
-          <div class="texto"><div class="titulo" data-i18n="stock">Estoque</div><div class="desc" data-i18n="stockDesc">Last Order Status</div></div>
-        </button>
-
-        <button class="sidebar-item" id="menuStaff">
-          <div class="icone"><img src="icons/icon-staff.png" alt="Staff"></div>
-          <div class="texto"><div class="titulo" data-i18n="staffProfile">Staff Profile</div><div class="desc" data-i18n="viewProfile">View / Edit Profile</div></div>
-        </button>
-
-        <div class="sidebar-divider"></div>
-
-        <div class="lang-switch">
-          <span class="label"><img src="icons/icon-language.png" alt="Language"></span>
-          <button class="lang-btn" id="btnLangEN">EN</button>
-          <button class="lang-btn" id="btnLangPT">PT</button>
-        </div>
-
-        <div class="sidebar-divider"></div>
-
-        <button class="sidebar-item" id="menuAbout">
-          <div class="icone"><img src="icons/icon-about.png" alt="About"></div>
-          <div class="texto"><div class="titulo" data-i18n="about">About</div></div>
-        </button>
-
-        <button class="sidebar-item" id="menuClear">
-          <div class="icone"><img src="icons/icon-clear.png" alt="Clear"></div>
-          <div class="texto"><div class="titulo" data-i18n="clearAll">Clear All</div></div>
-        </button>
-
-        <div class="sidebar-divider"></div>
-
-        <button class="sidebar-item" id="menuLogout">
-          <div class="icone"><img src="icons/icon-logout.png" alt="Logout"></div>
-          <div class="texto"><div class="titulo" data-i18n="logout">Logout</div></div>
-        </button>
-      </div>
-      <div class="sidebar-footer"><strong>Fabi's Grill</strong><br>Temple Bar · Dublin</div>
-    </aside>
-  </div>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, get, child }
-  from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyByaIxOVLyiyas8F8HXM13EDfquQXta04U",
-  authDomain: "fabis-grill-2026.firebaseapp.com",
-  databaseURL: "https://fabis-grill-2026-default-rtdb.firebaseio.com",
-  projectId: "fabis-grill-2026",
-  storageBucket: "fabis-grill-2026.firebasestorage.app",
-  messagingSenderId: "775124154460",
-  appId: "1:775124154460:web:afcc334783ec6cf8368e99"
-};
-
-const IMGBB_API_KEY = "44d857cb701a7d6a626e0d56587eeb42";
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const pedidoRef = ref(db, "pedido_atual");
-const ultimoPedidoRef = ref(db, "ultimo_pedido");
-const estoqueHistoricoRef = ref(db, "estoque_historico");
-const perfisRef = ref(db, "perfis");
-
-const FORNECEDORES = {
-  ercan: { nome: "Ercan", saudacao: "Hello Ercan, could you send it to Fabis Grill temple bar, " },
-  sysco: { nome: "Sysco", saudacao: "Hello Sysco, could you send it to Fabis Grill temple bar, " },
-  musgrave: { nome: "Musgrave", saudacao: "Hello Musgrave, could you send it to Fabis Grill temple bar, " },
-  freshpoint: { nome: "Freshpoint", saudacao: "Hello Freshpoint, could you send it to Fabis Grill temple bar, " }
-};
-const FORNECEDOR_DEFAULT = "ercan";
-
-const TRANSLATIONS = {
-  en: {
-    synced: "Synced", searchPlaceholder: "Search item...", clearAll: "Clear all", itemsSelected: "items selected",
-    viewOrder: "View order", orderSummary: "Order Summary", close: "Close", copy: "Copy", sendTo: "📲 Send to:",
-    confirmAction: "Confirm", clearTitle: "Clear all items?", clearDesc: "Remove all selected items.",
-    cancel: "Cancel", menu: "Menu", searchItems: "Search Items", stock: "Stock", stockDesc: "Last order status",
-    staffProfile: "Staff Profile", viewProfile: "View / Edit Profile", comingSoon: "Coming soon", about: "About", logout: "Logout",
-    welcome: "Welcome", enterName: "Enter your name", attention: "Attention", repeatTitle: "Repeat Items?",
-    repeatDesc: "Items already ordered in the last order:", review: "Review", confirmSend: "Yes, Send",
-    orderCopied: "Order copied!", nameRequired: "Please enter your name.", logoutTitle: "Log out?",
-    logoutDesc: "Change user?", stockTitle: "📦 Stock / Estoque", markReceived: "Mark as Received",
-    noStockHistory: "No recent order history.", lastOrderBy: "Order sent by", at: "at",
-    changePhoto: "Change Photo", uploading: "Uploading..."
-  },
-  pt: {
-    synced: "Sincronizado", searchPlaceholder: "Buscar item...", clearAll: "Limpar tudo", itemsSelected: "itens selecionados",
-    viewOrder: "Ver pedido", orderSummary: "Resumo do Pedido", close: "Fechar", copy: "Copiar", sendTo: "📲 Enviar para:",
-    confirmAction: "Confirmar", clearTitle: "Limpar todos os itens?", clearDesc: "Remover todos os itens selecionados.",
-    cancel: "Cancelar", menu: "Menu", searchItems: "Buscar Itens", stock: "Estoque", stockDesc: "Último pedido",
-    staffProfile: "Perfil do Staff", viewProfile: "Ver / Editar Perfil", comingSoon: "Em breve", about: "Sobre", logout: "Sair",
-    welcome: "Bem-vindo", enterName: "Digite seu nome", attention: "Atenção", repeatTitle: "Itens Repetidos?",
-    repeatDesc: "Itens já pedidos no último pedido:", review: "Revisar", confirmSend: "Sim, Enviar",
-    orderCopied: "Pedido copiado!", nameRequired: "Por favor, digite seu nome.", logoutTitle: "Sair?",
-    logoutDesc: "Trocar de usuário?", stockTitle: "📦 Estoque", markReceived: "Marcar como Recebido",
-    noStockHistory: "Nenhum histórico recente.", lastOrderBy: "Pedido enviado por", at: "às",
-    changePhoto: "Alterar Foto", uploading: "Enviando..."
-  }
-};
-
-let idiomaAtual = localStorage.getItem("fabis_lang") || "en";
-
-function aplicarIdioma(lang) {
-  idiomaAtual = lang;
-  localStorage.setItem("fabis_lang", lang);
-  const t = TRANSLATIONS[lang];
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const chave = el.getAttribute("data-i18n");
-    if (t[chave]) el.textContent = t[chave];
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-    const chave = el.getAttribute("data-i18n-placeholder");
-    if (t[chave]) el.placeholder = t[chave];
-  });
-  document.getElementById("btnLangEN").classList.toggle("ativa", lang === "en");
-  document.getElementById("btnLangPT").classList.toggle("ativa", lang === "pt");
-  const staffName = localStorage.getItem("fabis_staff_name");
-  if (staffName) document.getElementById("welcome-text").textContent = `${t.welcome}, ${staffName}!`;
-  const inputLogin = document.getElementById("input-staff-name");
-  if (inputLogin) inputLogin.placeholder = t.enterName;
-}
-
-const ITENS = [
-  { id: "iceberg", nome: "box iceberg lettuce", pt: "Alface americana", tag: "BOX" },
-  { id: "cabbage", nome: "box York cabbage", pt: "Couve", tag: "BOX" },
-  { id: "carrots", nome: "bag carrots 10kg", pt: "Cenoura", tag: "BAG" },
-  { id: "tomatoes", nome: "Tomatoes (57-67mm) 1x6 KG", pt: "Tomate" },
-  { id: "mushrooms", nome: "box mushrooms", pt: "Cogumelos", tag: "BOX" },
-  { id: "spring_onion", nome: "fresh spring onion", pt: "Cebolinha" },
-  { id: "green_lime", nome: "green lime", pt: "Lima verde" },
-  { id: "parsley", nome: "fresh parsley", pt: "Salsa" },
-  { id: "coriander", nome: "fresh coriander", pt: "Coentros" },
-  { id: "sweet_corn", nome: "sweet corn", pt: "Milho doce" },
-  { id: "passion_fruit", nome: "passion fruit", pt: "Maracujá" },
-  { id: "pineapple", nome: "box fresh pineapple", pt: "Abacaxi", tag: "BOX", floor: true },
-  { id: "orange", nome: "box fresh orange", pt: "Laranja", tag: "BOX", floor: true },
-  { id: "striploin", nome: "Irish Beef Roasting Striploin 1x7.5-11 KG", pt: "Contra filé" },
-  { id: "pork_belly", nome: "pork belly", pt: "Barriga de porco" },
-  { id: "eggs", nome: "tray of eggs", pt: "Ovos", tag: "TRAY" },
-  { id: "olive_oil", nome: "olive oil", pt: "Azeite" },
-  { id: "fresh_cream", nome: "fresh cream", pt: "Creme de leite" },
-  { id: "cheese_unit", nome: "bag of cheese unit", pt: "Queijo mussarela", tag: "BAG" },
-  { id: "peeled_garlic", nome: "peeled garlic", pt: "Alho descascado" },
-  { id: "tofu", nome: "tofu", pt: "Tofu" },
-  { id: "peeled_tomato", nome: "Ardita Peeled Tomato 6x2.5 KG", pt: "Molho tomate" },
-  { id: "cream_flour", nome: "Odlums Cream Flour 1x25 KG", pt: "Trigo" },
-  { id: "french_fries", nome: "Sysco French Fries 6x6", pt: "Batata frita" },
-  { id: "bread_crumbs", nome: "bread crumbs", pt: "Farinha de rosca" },
-  { id: "vinegar", nome: "vinegar", pt: "Vinagre" },
-  { id: "sea_salt", nome: "sea salt", pt: "Sal marinho" },
-  { id: "smoked_paprika", nome: "bag of smoked paprika", pt: "Paprica defumada", tag: "BAG" },
-  { id: "black_pepper", nome: "bag of black pepper powder", pt: "Pimenta do reino", tag: "BAG" },
-  { id: "puck", nome: "puck spread", pt: "Puck (manteiga)" },
-  { id: "mayo_10kg", nome: "mayo 10kg", pt: "Maionese 10kg" },
-  { id: "mayo_sachets", nome: "mayonnaise sachets", pt: "Maionese sachês", floor: true },
-  { id: "ketchup", nome: "ketchup", pt: "Ketchup" },
-  { id: "ketchup_sachets", nome: "ketchup sachets", pt: "Ketchup sachês",floor: true },
-  { id: "tilda_rice", nome: "bag blue Tilda rice", pt: "Arroz", tag: "BAG" },
-  { id: "potatoes", nome: "Griffin Potatoes 1x10 KG", pt: "Batata" },
-  { id: "coke_zero_330", nome: "pack of coke zero 330ml", pt: "Coca-Cola Zero 330ml", tag: "PACK", floor: true },
-  { id: "coke_zero_500", nome: "pack of coke zero 500ml", pt: "Coca-Cola Zero 500ml", tag: "PACK", floor: true },
-  { id: "coke_cola_330", nome: "pack of coke cola 330ml", pt: "Coca-Cola 330ml", tag: "PACK", floor: true },
-  { id: "coke_cola_500", nome: "pack of coke cola 500ml", pt: "Coca-Cola 500ml", tag: "PACK", floor: true },
-  { id: "sparkling", nome: "pack of sparkling water 500ml", pt: "Água com gás", tag: "PACK", floor: true },
-  { id: "still_water", nome: "pack of still water 500ml", pt: "Água sem gás", tag: "PACK", floor: true },
-  { id: "blue_paper", nome: "Blue Centrefeed Roll 2ply 1x6 EA", pt: "Blue paper" },
-  { id: "gloves", nome: "Vinyl Gloves Blue XL L M", pt: "Luva" },
-  { id: "toilet_roll", nome: "Mini Jumbo Toilet Roll 2ply", pt: "Papel higiênico" },
-  { id: "napkins", nome: "Tork White Lunch Napkin 2ply", pt: "Guardanapo", floor: true },
-  { id: "washing_up", nome: "washing up", pt: "Detergente louça" },
-  { id: "spray_wipe", nome: "T 001 SPRAY & WIPE", pt: "Limpa superfícies" },
-  { id: "yellow_sponge", nome: "yellow sponge", pt: "Esponja amarela" },
-  { id: "iron_sponge", nome: "iron sponge", pt: "Esponja de aço" },
-  { id: "c650", nome: "Clear Container 650cc", pt: "Embalagem C650" },
-  { id: "c500", nome: "c500", pt: "Embalagem C500" },
-  { id: "fish_chips", nome: "fish and chips box", pt: "Embalagem fish and chips" },
-  { id: "salad_375", nome: "square salad containers 375 ml", pt: "Embalagem salada" },
-  { id: "sos_bags", nome: "S.O.S brown carrier bags LARGE", pt: "Sacos S.O.S", tag: "BOX", floor: true }
-];
-
-const CATEGORIAS = [
-  { id: "vegetais", nomeEN: "🥬 Vegetables/Fruits", nomePT: "🥬 Vegetais/Frutas" },
-  { id: "carnes", nomeEN: "🥩 Meat", nomePT: "🥩 Carnes" },
-  { id: "mercearia", nomeEN: "🧂 Grocery", nomePT: "🧂 Mercearia" },
-  { id: "paes", nomeEN: "🍞 Bread/Rice", nomePT: "🍞 Pães/Arroz" },
-  { id: "bebidas", nomeEN: "🥤 Drinks", nomePT: "🥤 Bebidas" },
-  { id: "limpeza", nomeEN: "🧴 Cleaning", nomePT: "🧴 Limpeza" },
-  { id: "embalagem", nomeEN: "📦 Packaging", nomePT: "📦 Embalagem" },
-  { id: "floor", nomeEN: "🍽️ Floor", nomePT: "🍽️ Floor", especial: true }
-];
-
-const CATEGORIA_POR_ID = {};
-["iceberg","cabbage","carrots","tomatoes","mushrooms","spring_onion","green_lime","parsley","coriander","sweet_corn","passion_fruit","pineapple","orange"].forEach(id => CATEGORIA_POR_ID[id] = "vegetais");
-["striploin","pork_belly","eggs"].forEach(id => CATEGORIA_POR_ID[id] = "carnes");
-["olive_oil","fresh_cream","cheese_unit","peeled_garlic","tofu","peeled_tomato","cream_flour","french_fries","bread_crumbs","vinegar","sea_salt","smoked_paprika","black_pepper","puck","mayo_10kg","mayo_sachets","ketchup","ketchup_sachets"].forEach(id => CATEGORIA_POR_ID[id] = "mercearia");
-["tilda_rice","potatoes"].forEach(id => CATEGORIA_POR_ID[id] = "paes");
-["coke_zero_330","coke_zero_500","coke_cola_330","coke_cola_500","sparkling","still_water"].forEach(id => CATEGORIA_POR_ID[id] = "bebidas");
-["blue_paper","gloves","toilet_roll","napkins","washing_up","spray_wipe","yellow_sponge","iron_sponge"].forEach(id => CATEGORIA_POR_ID[id] = "limpeza");
-["c650","c500","fish_chips","salad_375","sos_bags"].forEach(id => CATEGORIA_POR_ID[id] = "embalagem");
-
-let estado = {};
-let filtro = "";
-let abaAtiva = "vegetais";
-let primeiraCarga = true;
-let ultimoPedidoSincronizado = {};
-let estoqueHistorico = null;
-let perfis = {};
-
-const syncEl = document.getElementById("syncStatus");
-let syncTimeout = null;
-
-function mostrarStatus(chaveTexto, tipo) {
-  syncEl.textContent = TRANSLATIONS[idiomaAtual][chaveTexto] || chaveTexto;
-  syncEl.className = "sync-status " + tipo;
-  clearTimeout(syncTimeout);
-  syncTimeout = setTimeout(() => syncEl.classList.add("oculto"), 1500);
-}
-
-let toastTimeout = null;
-function mostrarToast(mensagem, tipo = "sucesso") {
-  const toast = document.getElementById("toast");
-  const text = document.getElementById("toast-text");
-  const icon = toast.querySelector(".toast-icon");
-  text.textContent = mensagem;
-  toast.className = tipo === "erro" ? "erro visivel" : "visivel";
-  icon.textContent = tipo === "erro" ? "✕" : "✓";
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => { toast.classList.remove("visivel"); }, 1500);
-}
-
-/* ===== FIREBASE LISTENERS ===== */
-onValue(ultimoPedidoRef, (snapshot) => { ultimoPedidoSincronizado = snapshot.val() || {}; });
-onValue(estoqueHistoricoRef, (snapshot) => { estoqueHistorico = snapshot.val() || null; });
-onValue(perfisRef, (snapshot) => {
-  perfis = snapshot.val() || {};
-  renderPerfil();
-  renderHeaderAvatar();
-});
-
-onValue(pedidoRef, (snapshot) => {
-  const dados = snapshot.val();
-  const novoEstado = {};
-  if (dados && typeof dados === "object") {
-    Object.keys(dados).forEach(k => {
-      if (ITENS.some(i => i.id === k) && dados[k] > 0) novoEstado[k] = dados[k];
-    });
-  }
-  estado = novoEstado;
-  renderTabsOnly();
-  renderList();
-  if (primeiraCarga) primeiraCarga = false;
-  else mostrarStatus("synced", "online");
-});
-
-async function guardarNaCloud() {
-  mostrarStatus("synced", "saving");
-  try {
-    await set(pedidoRef, estado);
-    mostrarStatus("synced", "online");
-  } catch (e) {
-    console.error("Error saving:", e);
-    mostrarStatus("synced", "offline");
-  }
-}
-
-async function salvarComoUltimoPedido() {
-  try {
-    const itensParaSalvar = {};
-    ITENS.forEach(item => {
-      const qtd = estado[item.id] || 0;
-      if (qtd > 0) itensParaSalvar[item.id] = qtd;
-    });
-    await set(ultimoPedidoRef, itensParaSalvar);
-  } catch (e) { console.error(e); }
-}
-
-async function salvarHistoricoEstoque() {
-  const staffName = localStorage.getItem("fabis_staff_name") || "Unknown";
-  const agora = new Date();
-  const dataFormatada = agora.toLocaleString(idiomaAtual === "pt" ? "pt-PT" : "en-GB", {
-    day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
-  });
-
-  try {
-    const dados = { staff: staffName, data: dataFormatada, itens: {} };
-    ITENS.forEach(item => {
-      const qtd = estado[item.id] || 0;
-      if (qtd > 0) dados.itens[item.id] = { nome: item.nome, qtd: qtd };
-    });
-    await set(estoqueHistoricoRef, dados);
-  } catch (e) { console.error(e); }
-}
-
-/* ===== RENDER ===== */
-const tabsEl = document.getElementById("tabs");
-const listaEl = document.getElementById("lista");
-const totalEl = document.getElementById("totalItens");
-const btnVer = document.getElementById("btnVerPedido");
-
-function atualizarTotal() {
-  const total = Object.values(estado).reduce((a, b) => a + b, 0);
-  totalEl.textContent = total;
-  btnVer.disabled = total === 0;
-}
-
-function getItensDaAba() {
-  if (abaAtiva === "floor") return ITENS.filter(i => i.floor === true);
-  return ITENS.filter(i => CATEGORIA_POR_ID[i.id] === abaAtiva);
-}
-
-function renderList(animar = false) {
-  if (animar) { listaEl.classList.add("transitioning"); listaEl.classList.remove("entrando"); }
-  const doRender = () => {
-    listaEl.innerHTML = "";
-    const itensAba = getItensDaAba();
-    const itensFiltrados = itensAba.filter(i => (i.nome + " " + i.pt).toLowerCase().includes(filtro));
-    if (itensFiltrados.length === 0) {
-      const v = document.createElement("div"); v.className = "vazio";
-      v.textContent = idiomaAtual === "pt" ? "Nenhum item." : "No items.";
-      listaEl.appendChild(v);
-    } else {
-      const frag = document.createDocumentFragment();
-      itensFiltrados.forEach(item => renderItem(item, frag));
-      listaEl.appendChild(frag);
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      padding: 14px 20px;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-left: calc(20px + env(safe-area-inset-left, 0px));
+      padding-right: calc(20px + env(safe-area-inset-right, 0px));
+      box-shadow: 0 3px 12px rgba(0,0,0,.35);
+      flex-shrink: 0; border-bottom: 3px solid var(--dourado);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
     }
-    atualizarTotal();
-    if (animar) requestAnimationFrame(() => { listaEl.classList.remove("transitioning"); listaEl.classList.add("entrando"); });
-  };
-  if (animar) setTimeout(doRender, 100); else doRender();
-}
-
-function renderTabsOnly() {
-  const tabButtons = tabsEl.querySelectorAll(".tab");
-  CATEGORIAS.forEach((cat, idx) => {
-    const btn = tabButtons[idx];
-    if (!btn) return;
-    if (cat.id === abaAtiva) btn.classList.add("ativa"); else btn.classList.remove("ativa");
-    let selecionados = 0;
-    if (cat.id === "floor") {
-      selecionados = ITENS.filter(i => i.floor === true).reduce((s, i) => s + (estado[i.id] || 0), 0);
-    } else {
-      const idsCat = Object.keys(CATEGORIA_POR_ID).filter(id => CATEGORIA_POR_ID[id] === cat.id);
-      selecionados = idsCat.reduce((s, id) => s + (estado[id] || 0), 0);
+    header::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, var(--dourado) 0%, transparent 70%);
+      opacity: .25; border-radius: 50%; pointer-events: none;
     }
-    const badgeExistente = btn.querySelector(".badge");
-    if (selecionados > 0) {
-      if (badgeExistente) badgeExistente.textContent = selecionados;
-      else {
-        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = selecionados; btn.appendChild(badge);
+    header .logo-fabis {
+      max-height: 72px; max-width: 100%; width: auto; height: auto;
+      display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,.5));
+      position: relative; z-index: 1;
+    }
+    .header-avatar {
+      position: absolute; top: 50%; right: calc(16px + env(safe-area-inset-right, 0px));
+      transform: translateY(-50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      border: 2px solid var(--creme);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 800; color: var(--creme);
+      cursor: pointer; z-index: 5; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .header-avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .menu-btn {
+      position: absolute; top: 50%; left: calc(16px + env(safe-area-inset-left, 0px));
+      transform: translateY(-50%); width: 44px; height: 44px;
+      background: rgba(200,135,58,.15); border: 2px solid var(--dourado);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; z-index: 5; padding: 0;
+    }
+    .menu-btn:hover { background: var(--dourado); transform: translateY(-50%) scale(1.05); }
+    .menu-btn:hover .hamburger span { background: var(--preto); }
+    .menu-btn .hamburger { display: flex; flex-direction: column; gap: 4px; }
+    .menu-btn .hamburger span { display: block; width: 20px; height: 2.5px; background: var(--dourado); border-radius: 2px; transition: background .2s; }
+
+    /* WELCOME */
+    .welcome-bar {
+      text-align: center; padding: 12px 16px 6px;
+      font-size: 1.1rem; font-weight: 800;
+      color: var(--marrom-escuro); background: var(--creme);
+      flex-shrink: 0;
+    }
+    .welcome-bar span { color: var(--dourado); }
+
+    /* SYNC */
+    .sync-status {
+      position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px));
+      font-size: .75rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+      z-index: 100; transition: opacity .3s; color: #fff;
+    }
+    .sync-status.online { background: var(--verde); }
+    .sync-status.saving { background: var(--dourado); }
+    .sync-status.offline { background: var(--vermelho); }
+    .sync-status.oculto { opacity: 0; }
+
+    /* TABS */
+    .tabs {
+      display: flex; gap: 6px; padding: 12px 14px; background: var(--preto-suave);
+      border-bottom: 3px solid var(--dourado); overflow-x: auto; flex-shrink: 0; scrollbar-width: thin;
+    }
+    .tabs::-webkit-scrollbar { height: 5px; }
+    .tabs::-webkit-scrollbar-thumb { background: var(--marrom); border-radius: 3px; }
+    .tab {
+      flex-shrink: 0; padding: 9px 16px; border-radius: 24px; border: 2px solid var(--marrom);
+      background: transparent; color: var(--creme-escuro); font-size: .84rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all .25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tab:hover { background: rgba(200,135,58,.15); border-color: var(--dourado); }
+    .tab.ativa {
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      color: var(--preto); border-color: var(--creme);
+      box-shadow: 0 2px 8px rgba(200,135,58,.5); font-weight: 800; transform: scale(1.02);
+    }
+    .tab .badge {
+      display: inline-block; background: var(--verde); color: #fff;
+      font-size: .7rem; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; margin-left: 6px; box-shadow: 0 0 0 2px rgba(255,255,255,.3);
+    }
+    /* Aba Floor */
+    .tab.tab-floor { border-color: var(--azul-floor); background: rgba(37,99,235,.15); color: #93c5fd; }
+    .tab.tab-floor:hover { background: rgba(37,99,235,.3); border-color: #60a5fa; }
+    .tab.tab-floor.ativa {
+      background: linear-gradient(135deg, var(--azul-floor), #1d4ed8);
+      color: #fff; border-color: #fff;
+      box-shadow: 0 2px 10px rgba(37,99,235,.6);
+    }
+    .tab.tab-floor .badge { background: var(--dourado); }
+
+    /* TOOLBAR */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px;
+      background: var(--creme); border-bottom: 2px solid var(--creme-escuro); flex-shrink: 0;
+    }
+    .toolbar input[type="search"] {
+      flex: 1; min-width: 160px; padding: 10px 14px; border: 2px solid var(--creme-escuro);
+      border-radius: 10px; font-size: .95rem; background: #fff; outline: none; color: var(--preto);
+      -webkit-user-select: text; user-select: text;
+    }
+    .toolbar input[type="search"]:focus { border-color: var(--marrom); }
+    .toolbar button {
+      padding: 10px 16px; border: none; border-radius: 10px; font-size: .9rem;
+      font-weight: 700; cursor: pointer; background: var(--creme-escuro); color: var(--marrom-escuro);
+    }
+    .toolbar button.danger { background: var(--preto); color: var(--creme); }
+
+    /* MAIN */
+    main {
+      flex: 1; min-height: 0;
+      padding: 14px 16px 30px;
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .item {
+      display: flex; align-items: center; gap: 12px; background: #fff;
+      border: 2px solid var(--creme-escuro); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .item.selecionado { border-color: var(--verde); background: linear-gradient(to right, #f0fdf4, #dcfce7); }
+    .item.selecionado.floor-sel { border-color: var(--azul-floor); background: linear-gradient(to right, #eff6ff, #dbeafe); }
+    .item .info { flex: 1; min-width: 0; }
+    .item .nome { font-weight: 700; font-size: .96rem; color: var(--preto); }
+    .item .pt { font-size: .72rem; color: #8a7d68; margin-top: 2px; font-style: italic; }
+    .check {
+      width: 28px; height: 28px; border-radius: 8px; border: 2.5px solid var(--creme-escuro);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      color: transparent; background: #fff; flex-shrink: 0;
+    }
+    .item.selecionado .check { background: var(--verde); border-color: var(--verde-escuro); color: #fff; }
+    .item.selecionado.floor-sel .check { background: var(--azul-floor); border-color: #1d4ed8; }
+    .qty { display: flex; align-items: center; gap: 5px; }
+    .qty button { width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--creme-escuro); background: var(--creme); font-weight: 800; cursor: pointer; }
+    .qty input { width: 50px; text-align: center; border: 2px solid var(--creme-escuro); border-radius: 9px; font-weight: 800; }
+    .item.selecionado .qty input { border-color: var(--verde); }
+    .item.selecionado.floor-sel .qty input { border-color: var(--azul-floor); }
+
+    .tag-box {
+      display: inline-block; font-size: .62rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      color: #fff; padding: 2px 7px; border-radius: 4px;
+      margin-left: 6px; vertical-align: middle; letter-spacing: .5px;
+      text-shadow: 1px 1px 0 rgba(0,0,0,.2);
+    }
+    /* Tag especial FLOOR */
+    .tag-floor {
+      background: linear-gradient(135deg, var(--azul-floor), #1d4ed8);
+      color: #fff;
+    }
+
+    .vazio {
+      text-align: center; padding: 40px 20px;
+      color: #a89b88; font-size: .95rem; font-style: italic; font-weight: 600;
+    }
+
+    #lista.transitioning { opacity: .5; transform: translateY(6px); transition: opacity .1s ease, transform .1s ease; }
+    #lista.entrando { opacity: 1; transform: translateY(0); transition: opacity .25s ease, transform .25s ease; }
+
+    /* FOOTER */
+    footer {
+      background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      color: var(--creme); padding: 14px 18px;
+      padding-left: calc(18px + env(safe-area-inset-left, 0px));
+      padding-right: calc(18px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      display: flex; align-items: center; gap: 14px;
+      border-top: 3px solid var(--dourado);
+      flex-shrink: 0; position: relative; z-index: 10;
+    }
+    footer .resumo { flex: 1; font-size: .9rem; }
+    footer .resumo strong { font-size: 1.2rem; color: var(--verde); }
+    footer button {
+      padding: 13px 22px; border: 2px solid var(--creme); border-radius: 12px;
+      font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      color: var(--creme); cursor: pointer;
+    }
+    footer button:disabled { background: #4a4a4a; border-color: #666; color: #999; }
+
+    /* MODAIS */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(26,26,26,.75);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      z-index: 50;
+    }
+    .modal-bg.aberto { display: flex; }
+    .modal {
+      background: var(--creme); border-radius: 18px; max-width: 560px; width: 100%;
+      max-height: calc(88vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      max-height: calc(88dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      border: 3px solid var(--dourado); animation: popIn .35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .modal header {
+      background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      border-bottom: 3px solid var(--dourado); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 14px 16px 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    }
+    .modal header .logo-fabis { max-height: 48px; margin-bottom: 2px; }
+    .modal header .subtitulo {
+      color: var(--dourado); font-size: .7rem; font-weight: 800;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin: 8px 0 0; text-align: center;
+    }
+    .modal .conteudo { padding: 18px; overflow: auto; }
+    .modal pre {
+      background: #fff; padding: 14px; border-radius: 10px; white-space: pre-wrap;
+      font-size: .93rem; line-height: 1.65; font-family: inherit; margin: 0;
+      border: 2px solid var(--creme-escuro);
+    }
+    .modal .acoes {
+      padding: 14px 18px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      display: flex; gap: 8px; justify-content: flex-end;
+      border-top: 2px solid var(--creme-escuro); background: var(--creme);
+    }
+    .modal .acoes button { padding: 11px 18px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+    .modal .acoes .fechar { background: var(--creme-escuro); color: var(--marrom-escuro); }
+    .modal .acoes .copiar { background: linear-gradient(135deg, var(--dourado), var(--marrom)); color: var(--creme); }
+    .modal .acoes .confirmar {
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      color: var(--creme); padding: 11px 18px; border-radius: 10px;
+      border: none; font-weight: 700; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .modal .acoes .confirmar:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,135,58,.4); }
+
+    /* FORNECEDORES */
+    .supplier-section { padding: 14px 18px 18px; border-top: 2px solid var(--creme-escuro); }
+    .supplier-label { font-size: .72rem; font-weight: 800; letter-spacing: 2px; color: var(--marrom-escuro); text-align: center; margin-bottom: 12px; }
+    .supplier-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .supplier-btn {
+      padding: 14px 10px; border-radius: 14px; border: 2px solid var(--creme-escuro);
+      background: #fff; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; font-weight: 800; color: var(--marrom-escuro);
+    }
+    .supplier-btn img { width: 48px; height: 48px; border-radius: 50%; background: #fff; padding: 3px; }
+    .supplier-btn.whatsapp-btn { background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; border-color: #128C7E; }
+
+    /* CONFIRM */
+    .confirm-bg {
+      position: fixed; inset: 0; background: rgba(26,26,26,.7);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      z-index: 200;
+    }
+    .confirm-bg.aberto { display: flex; }
+    .confirm-box {
+      background: var(--creme); border-radius: 24px; max-width: 400px; width: 100%;
+      max-height: calc(92vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      overflow: hidden; box-shadow: 0 25px 70px rgba(0,0,0,.5);
+      animation: popIn .4s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center; position: relative;
+      display: flex; flex-direction: column;
+    }
+    .confirm-box .top {
+      background: linear-gradient(135deg, #2a1a0f 0%, #1a1a1a 100%);
+      padding: 24px 20px 20px; border-bottom: 1px solid rgba(200,135,58,.3);
+    }
+    .confirm-box .top img { max-height: 40px; margin-bottom: 10px; }
+    .confirm-box .top .sub { font-size: .65rem; font-weight: 800; letter-spacing: 3px; color: var(--dourado); text-transform: uppercase; }
+    .confirm-box .body { padding: 28px 24px 20px; background: #fff; overflow-y: auto; }
+    .confirm-box .icon-warn {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, #fee2e2, #fecaca); border: 4px solid #fff;
+      box-shadow: 0 8px 24px rgba(220,38,38,.25), inset 0 0 0 2px #dc2626;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; margin: 0 auto 20px;
+    }
+    .confirm-box h2 { margin: 0 0 10px; font-size: 1.3rem; font-weight: 800; }
+    .confirm-box p { margin: 0 0 8px; font-size: .9rem; color: #6b6355; }
+    .confirm-box .acoes {
+      padding: 16px 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex; gap: 12px; background: #fff;
+    }
+    .confirm-box .acoes button {
+      flex: 1; padding: 15px 18px; border-radius: 14px; border: none;
+      font-size: .95rem; font-weight: 800; cursor: pointer;
+    }
+    .confirm-box .acoes .cancelar { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
+    .confirm-box .acoes .confirmar { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+
+    .repeat-items-list {
+      text-align: left; background: #fff; border-radius: 12px;
+      padding: 10px 12px 10px 32px; margin: 14px 0 0;
+      max-height: 200px; overflow-y: auto;
+      border: 2px solid var(--creme-escuro); list-style: disc;
+    }
+    .repeat-items-list li { font-size: .88rem; padding: 5px 0; color: #4b5563; font-weight: 600; line-height: 1.4; }
+    .repeat-items-list li::marker { color: var(--dourado); }
+
+    .confirm-count {
+      font-weight: 800; color: var(--marrom-escuro); font-size: 1rem;
+      margin-top: 14px !important; padding: 10px 16px;
+      background: var(--creme-escuro); border-radius: 10px; display: inline-block;
+    }
+
+    /* ESTOQUE */
+    .estoque-list {
+      background: #fff; border-radius: 12px; border: 2px solid var(--creme-escuro);
+      max-height: 300px; overflow-y: auto; text-align: left; margin-top: 10px;
+      list-style: none; padding: 0;
+    }
+    .estoque-item {
+      display: flex; justify-content: space-between; padding: 12px 14px;
+      border-bottom: 1px solid var(--creme-escuro); font-size: .9rem;
+    }
+    .estoque-item:last-child { border-bottom: none; }
+    .estoque-item .qtd {
+      font-weight: 800; color: var(--verde-escuro); background: var(--verde-claro);
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .estoque-info { font-size: .85rem; color: #6b6355; margin-bottom: 16px; text-align: center; }
+
+    /* PERFIL */
+    .profile-content { text-align: center; padding: 10px 0; }
+    .profile-photo-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 16px; }
+    .profile-photo {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; font-weight: 800; color: var(--creme);
+      border: 4px solid var(--creme-escuro); box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      object-fit: cover;
+    }
+    .btn-change-photo {
+      margin-top: 10px; padding: 10px 20px; border-radius: 10px; border: none;
+      background: var(--creme-escuro); color: var(--marrom-escuro); font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .profile-name { font-size: 1.4rem; font-weight: 800; color: var(--preto); margin-top: 10px; }
+
+    /* ABOUT */
+    .about-content { text-align: center; padding: 8px 0; }
+    .about-content .icon-about {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; margin: 0 auto 18px;
+      box-shadow: 0 6px 20px rgba(200,135,58,.4); color: var(--creme);
+      border: 3px solid var(--creme-escuro);
+    }
+    .about-content h2 {
+      margin: 0 0 6px; font-size: 1.5rem; font-weight: 900;
+      color: var(--preto); font-family: Georgia, serif; font-style: italic; letter-spacing: -.5px;
+    }
+    .about-content h2 .apostrofo { color: var(--dourado); }
+    .about-content .local {
+      font-size: .78rem; font-weight: 700; letter-spacing: 3px;
+      color: var(--dourado); text-transform: uppercase; margin-bottom: 20px;
+    }
+    .about-content .dev-photo {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px; padding: 4px;
+      box-shadow: 0 6px 20px rgba(200,135,58,.4);
+      border: 3px solid var(--creme-escuro);
+    }
+    .about-content .dev-photo img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; display: block; border: 2px solid var(--creme);
+    }
+    .about-content .dev-name { text-align: center; margin-bottom: 18px; }
+    .about-content .dev-name .dev-label {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--dourado); margin-bottom: 4px;
+    }
+    .about-content .dev-name .dev-value {
+      font-size: 1.05rem; font-weight: 800; color: var(--preto); line-height: 1.3;
+    }
+    .about-content .dev-name .dev-value small {
+      display: block; font-size: .78rem; color: #8a7d68;
+      font-weight: 600; font-style: italic; margin-top: 2px;
+    }
+    .about-content .version-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      color: var(--creme); font-size: .78rem; font-weight: 800;
+      padding: 6px 16px; border-radius: 999px; letter-spacing: 1.5px;
+      text-shadow: 1px 1px 0 rgba(0,0,0,.3);
+      box-shadow: 0 3px 10px rgba(200,135,58,.4); margin-top: 8px;
+    }
+    .about-content .footer-note {
+      margin-top: 16px; font-size: .72rem; color: #a89b88;
+      font-style: italic; line-height: 1.5;
+    }
+    .confirm-box.about-modal { max-width: 440px; }
+    .confirm-box.about-modal .icon-warn { display: none; }
+    .confirm-box.about-modal .top { padding: 20px; }
+
+    /* SIDEBAR */
+    .sidebar-bg {
+      position: fixed; inset: 0; background: rgba(26,26,26,.6);
+      backdrop-filter: blur(3px); display: none; z-index: 300;
+    }
+    .sidebar-bg.aberto { display: block; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 300px; max-width: 85vw;
+      height: 100%; height: 100dvh;
+      background: var(--creme); box-shadow: 4px 0 30px rgba(0,0,0,.4);
+      border-right: 3px solid var(--dourado); z-index: 301;
+      display: flex; flex-direction: column; transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+    }
+    .sidebar-bg.aberto .sidebar { transform: translateX(0); }
+    .sidebar-header {
+      background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      padding: 20px; border-bottom: 3px solid var(--dourado);
+      position: relative;
+    }
+    .sidebar-header img { max-height: 42px; margin-bottom: 8px; }
+    .sidebar-header .sub { font-size: .68rem; font-weight: 700; letter-spacing: 3px; color: var(--dourado); text-transform: uppercase; }
+    .sidebar-header .fechar {
+      position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+      background: rgba(255,255,255,.1); border: none; border-radius: 50%;
+      color: var(--creme); font-size: 1.3rem; cursor: pointer;
+    }
+    .sidebar-body { flex: 1; padding: 12px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+      cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .sidebar-item:hover { background: var(--creme-escuro); }
+    .sidebar-item .icone {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--dourado), var(--marrom));
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(200,135,58,.3); overflow: hidden; padding: 6px;
+    }
+    .sidebar-item .icone img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .sidebar-item .texto { flex: 1; }
+    .sidebar-item .texto .titulo { font-weight: 700; font-size: .95rem; color: var(--preto); }
+    .sidebar-item .texto .desc { font-size: .72rem; color: #8a7d68; }
+    .sidebar-divider { height: 1px; background: var(--creme-escuro); margin: 8px 20px; }
+    .lang-switch { display: flex; gap: 8px; padding: 12px 20px; align-items: center; }
+    .lang-switch .label { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .lang-switch .label img { width: 100%; height: 100%; object-fit: contain; }
+    .lang-btn {
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--creme-escuro);
+      background: #fff; font-weight: 800; cursor: pointer; color: var(--marrom-escuro);
+    }
+    .lang-btn.ativa { background: linear-gradient(135deg, var(--dourado), var(--marrom)); color: var(--creme); }
+    .sidebar-footer {
+      padding: 14px 20px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      border-top: 2px solid var(--creme-escuro); font-size: .72rem; color: #a89b88; text-align: center;
+    }
+
+    @media (max-width: 360px) {
+      header { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+      header .logo-fabis { max-height: 48px; }
+      .header-avatar, .menu-btn { width: 38px; height: 38px; }
+      .menu-btn .hamburger span { width: 17px; }
+      .welcome-bar { font-size: .95rem; padding: 10px 12px 4px; }
+      .tabs { padding: 8px 10px; gap: 4px; }
+      .tab { padding: 7px 12px; font-size: .78rem; }
+      .toolbar { padding: 10px 12px; }
+      .toolbar input[type="search"] { font-size: .88rem; padding: 9px 12px; }
+      .item { padding: 10px 12px; gap: 10px; }
+      .item .nome { font-size: .9rem; }
+      .item .pt { font-size: .68rem; }
+      .check { width: 24px; height: 24px; }
+      .qty input { width: 42px; }
+      .qty button { width: 30px; height: 30px; font-size: .9rem; }
+      footer { padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+      footer .resumo { font-size: .82rem; }
+      footer .resumo strong { font-size: 1.05rem; }
+      footer button { padding: 11px 16px; font-size: .9rem; }
+      .confirm-box .acoes { padding: 12px 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+      .supplier-buttons { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 481px) {
+      header .logo-fabis { max-height: 80px; }
+      .item { padding: 14px 16px; }
+      .item .nome { font-size: 1rem; }
+      .item .pt { font-size: .76rem; }
+      .tab { padding: 10px 18px; font-size: .88rem; }
+      .qty input { width: 56px; }
+    }
+    @media (min-width: 768px) {
+      body { background: #d9cfbe; align-items: center; justify-content: center; }
+      #app-principal {
+        max-width: 720px; margin: 0 auto; height: 100dvh;
+        box-shadow: 0 0 60px rgba(0,0,0,.15);
+        border-left: 1px solid rgba(0,0,0,.08);
+        border-right: 1px solid rgba(0,0,0,.08);
       }
-    } else if (badgeExistente) badgeExistente.remove();
-  });
-}
-
-function renderTabs() {
-  tabsEl.innerHTML = "";
-  CATEGORIAS.forEach(cat => {
-    let selecionados = 0;
-    if (cat.id === "floor") {
-      selecionados = ITENS.filter(i => i.floor === true).reduce((s, i) => s + (estado[i.id] || 0), 0);
-    } else {
-      const idsCat = Object.keys(CATEGORIA_POR_ID).filter(id => CATEGORIA_POR_ID[id] === cat.id);
-      selecionados = idsCat.reduce((s, id) => s + (estado[id] || 0), 0);
+      #login-screen { padding: 40px; }
+      .modal { max-width: 600px; }
+      .confirm-box { max-width: 440px; }
+      .tabs::-webkit-scrollbar { height: 6px; }
     }
-    const nome = idiomaAtual === "pt" ? cat.nomePT : cat.nomeEN;
-    const btn = document.createElement("button");
-    btn.className = "tab" + (abaAtiva === cat.id ? " ativa" : "") + (cat.especial ? " tab-floor" : "");
-    btn.innerHTML = nome + (selecionados > 0 ? `<span class="badge">${selecionados}</span>` : "");
-    btn.onclick = () => {
-      if (abaAtiva === cat.id) return;
-      abaAtiva = cat.id; filtro = "";
-      document.getElementById("busca").value = "";
-      renderTabsOnly(); renderList(true);
-    };
-    tabsEl.appendChild(btn);
-  });
-}
+    @media (max-height: 480px) and (orientation: landscape) {
+      header { padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; }
+      header .logo-fabis { max-height: 40px; }
+      .header-avatar, .menu-btn { width: 36px; height: 36px; }
+      .welcome-bar { padding: 6px 12px 2px; font-size: .9rem; }
+      .tabs { padding: 6px 10px; }
+      .tab { padding: 6px 12px; font-size: .76rem; }
+      .toolbar { padding: 8px 12px; }
+      footer { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+      footer button { padding: 10px 16px; font-size: .88rem; }
+      footer .resumo { font-size: .82rem; }
+      footer .resumo strong { font-size: 1.05rem; }
+      .modal { max-height: calc(94vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+      .confirm-box { max-height: calc(94vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
 
-function render(animar = false) { renderTabs(); renderList(animar); }
+    /* Visual refinement: keep the existing controls and behavior, update only presentation. */
+    :root {
+      --marrom: #8b5a2b;
+      --marrom-escuro: #5c3a1a;
+      --dourado: #c8873a;
+      --creme: #f5f0e6;
+      --creme-escuro: #e8dfd0;
+      --preto: #20252b;
+      --preto-suave: #292f36;
+    }
+    body { background: var(--creme); color: #20252b; }
+    #app-principal { background: var(--creme); }
+    #login-screen {
+      isolation: isolate;
+      background: linear-gradient(135deg, #c18b50 0%, #966032 48%, #6f4528 100%);
+    }
+    #login-screen::before {
+      z-index: -1;
+      inset: -3%;
+      background-image:
+        radial-gradient(ellipse at 12% 18%, rgba(255,235,204,.16) 0 15%, transparent 15.2%),
+        radial-gradient(ellipse at 88% 82%, rgba(55,30,16,.22) 0 24%, transparent 24.2%),
+        linear-gradient(145deg, #b27b43 0%, #8d592f 52%, #714526 100%);
+      background-position: center;
+      background-size: cover;
+      animation: kitchenDrift 24s ease-in-out infinite alternate;
+    }
+    #login-screen::after {
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 20%, rgba(10,12,14,.3) 100%),
+        linear-gradient(180deg, rgba(10,12,14,.12), transparent 35%, rgba(10,12,14,.28));
+      animation: loginLight 9s ease-in-out infinite alternate;
+    }
+    @keyframes kitchenDrift {
+      from { transform: scale(1); }
+      to { transform: scale(1.055); }
+    }
+    @keyframes loginLight {
+      from { opacity: .7; }
+      to { opacity: 1; }
+    }
+    .login-box {
+      max-width: 360px; padding: 38px 28px 28px; border-radius: 18px;
+      background: linear-gradient(155deg, rgba(111,65,33,.98), rgba(91,51,26,.98));
+      border: 1px solid rgba(255,239,216,.25);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 58px rgba(48,27,14,.4), 0 1px 0 rgba(255,255,255,.12) inset;
+      animation: loginCardEnter .65s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .login-box::after {
+      content: ''; position: absolute; width: 210px; height: 210px; right: -112px; top: 62px;
+      border-radius: 50%; background: rgba(225,174,111,.09); pointer-events: none;
+    }
+    .login-box > * { position: relative; z-index: 1; }
+    @keyframes loginCardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .login-box::before { height: 3px; box-shadow: none; }
+    .login-box .login-logo-wrap { margin-bottom: 18px; }
+    .login-box .login-logo-wrap::after { display: none; }
+    .login-box h2 { font-family: inherit; font-style: normal; font-size: 1.55rem; letter-spacing: -.6px; color: #fff8ed; }
+    .login-box .login-subtitle { color: #e5bd8a; letter-spacing: 2px; margin-bottom: 28px; }
+    .login-box input {
+      min-height: 48px; border: 1px solid rgba(255,242,222,.38); border-radius: 999px;
+      background: rgba(255,255,255,.055); color: #fff8ed; padding-right: 44px;
+    }
+    .login-input-wrap .input-icon { left: auto; right: 16px; color: #f1d8b7; opacity: .9; }
+    .login-box input::placeholder { color: rgba(255,242,222,.68); }
+    .login-box input:focus { border-color: #e6ba82; background: rgba(255,255,255,.1); box-shadow: 0 0 0 3px rgba(230,186,130,.18); transform: none; }
+    .login-input-wrap .input-icon { transition: opacity .2s, transform .2s; }
+    .login-input-wrap:focus-within .input-icon { transform: translateY(-50%) scale(1.08); }
+    .login-box button { background: linear-gradient(135deg, #4d2c19, #3d2518); border-radius: 999px; box-shadow: 0 7px 18px rgba(39,21,11,.28); animation: none; letter-spacing: .5px; }
+    .login-box button:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(39,21,11,.34); }
+    .login-footer { border-color: rgba(255,242,222,.2); letter-spacing: 1px; color: rgba(255,242,222,.65); }
+    .login-footer strong { color: #f1d2a7; }
+    .login-version { color: rgba(255,245,230,.66); }
 
-function renderItem(item, container) {
-  const qtd = estado[item.id] || 0;
-  const isFloorView = abaAtiva === "floor";
-  const div = document.createElement("div");
-  div.className = "item" + (qtd > 0 ? " selecionado" : "") + (qtd > 0 && isFloorView ? " floor-sel" : "");
+    #app-principal > header {
+      min-height: 76px; padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      padding-bottom: 12px; background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      border-bottom: 3px solid var(--dourado); box-shadow: 0 3px 12px rgba(0,0,0,.2);
+    }
+    #app-principal > header::before { display: none; }
+    #app-principal > header .logo-fabis { max-height: 54px; filter: none; }
+    .menu-btn {
+      width: 42px; height: 42px; background: rgba(200,135,58,.15); border: 1px solid var(--dourado);
+      border-radius: 12px; box-shadow: none;
+    }
+    .menu-btn .hamburger { gap: 4px; }
+    .menu-btn .hamburger span { background: var(--dourado); width: 18px; height: 2px; }
+    .menu-btn:hover { background: var(--dourado); border-color: var(--dourado); }
+    .menu-btn:hover .hamburger span { background: var(--preto); }
+    .header-avatar { width: 40px; height: 40px; border: 2px solid #fff; box-shadow: 0 0 0 1px #e3e5e8; }
+    .welcome-bar {
+      padding: 17px 16px 13px; background: var(--creme); color: #343a40;
+      font-size: .98rem; font-weight: 650; letter-spacing: -.15px;
+    }
+    .welcome-bar span { color: var(--marrom); }
+    .tabs {
+      gap: 8px; padding: 8px 16px 12px; background: var(--preto-suave);
+      border: 0; border-bottom: 2px solid var(--dourado); scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 9px 15px; border: 1px solid #dfe2e5; border-radius: 10px;
+      background: transparent; color: var(--creme-escuro); font-size: .82rem; font-weight: 650;
+      box-shadow: 0 1px 2px rgba(26,32,38,.04);
+    }
+    .tab:hover { background: rgba(200,135,58,.15); border-color: var(--dourado); }
+    .tab.ativa {
+      background: linear-gradient(135deg, var(--dourado), var(--marrom)); color: #fff; border-color: var(--creme);
+      box-shadow: 0 3px 8px rgba(51,37,29,.16); transform: none;
+    }
+    .tab .badge { padding: 2px 7px; box-shadow: none; }
+    .toolbar {
+      gap: 10px; padding: 10px 16px 14px; background: var(--creme);
+      border: 0;
+    }
+    .toolbar input[type="search"] {
+      min-height: 44px; padding: 10px 14px; border: 1px solid #dfe3e7;
+      border-radius: 11px; background: #fff; box-shadow: 0 1px 2px rgba(26,32,38,.03);
+    }
+    .toolbar input[type="search"]:focus { border-color: #bd8a5a; box-shadow: 0 0 0 3px rgba(197,138,74,.12); }
+    .toolbar button { border-radius: 10px; background: #ebeef0; color: #4f5962; }
+    .toolbar button.danger { background: #fff; border: 1px solid #e4d7d1; color: #99513a; }
+    main {
+      padding: 8px 16px 24px; background: var(--creme);
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .item {
+      gap: 12px; padding: 13px 14px; margin-bottom: 9px;
+      background: #fff; border: 1px solid #e4e7ea; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(25,32,38,.035); transition: border-color .16s, box-shadow .16s, background .16s;
+    }
+    .item.selecionado { border-color: #79b58a; background: #f1f8f2; }
+    .item.selecionado.floor-sel { border-color: #83a9e8; background: #f1f6fd; }
+    .item .nome { font-size: .94rem; font-weight: 650; letter-spacing: -.1px; }
+    .item .pt { color: #89919a; font-size: .72rem; }
+    .check { width: 25px; height: 25px; border: 1.5px solid #d6dbe0; border-radius: 7px; }
+    .qty { gap: 5px; }
+    .qty button {
+      width: 32px; height: 32px; border: 1px solid #e0e4e8; border-radius: 8px;
+      background: #f7f8f9; color: #424a52;
+    }
+    .qty input { width: 42px; height: 32px; border: 1px solid #e0e4e8; border-radius: 8px; background: #fff; }
+    .item.selecionado .qty input { border-color: #9bc9a6; }
+    .item.selecionado.floor-sel .qty input { border-color: #a4bee9; }
+    .tag-box { border-radius: 5px; background: #9a5b32; text-shadow: none; }
+    footer {
+      min-height: 72px; padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(135deg, var(--preto) 0%, var(--marrom-escuro) 100%);
+      color: var(--creme); border-top: 3px solid var(--dourado);
+      box-shadow: 0 -4px 14px rgba(26,32,38,.12);
+    }
+    footer .resumo { color: var(--creme-escuro); font-size: .84rem; }
+    footer .resumo strong { color: #fff; font-size: 1.12rem; }
+    footer button {
+      padding: 12px 19px; border: 0; border-radius: 10px;
+      background: #8f5632; box-shadow: none; font-size: .92rem;
+    }
+    footer button:disabled { opacity: .46; }
+    @media (min-width: 760px) {
+      #app-principal > header { min-height: 82px; }
+      .welcome-bar { padding-top: 20px; }
+      .tabs, .toolbar { padding-left: max(24px, calc((100% - 1040px) / 2)); padding-right: max(24px, calc((100% - 1040px) / 2)); }
+      main { padding-left: max(24px, calc((100% - 1040px) / 2)); padding-right: max(24px, calc((100% - 1040px) / 2)); }
+      footer { padding-left: max(24px, calc((100% - 1040px) / 2)); padding-right: max(24px, calc((100% - 1040px) / 2)); }
+    }
+    @media (max-width: 420px) {
+      .item { padding: 11px 10px; gap: 9px; }
+      .qty { gap: 4px; }
+      .qty button { width: 30px; height: 30px; }
+      .qty input { width: 36px; }
+      footer { gap: 8px; padding-left: 12px; padding-right: 12px; }
+      footer button { padding: 11px 13px; font-size: .86rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #login-screen::before, #login-screen::after, .login-box { animation: none !important; }
+    }
+  </style>
+  </head>
+  <body>
 
-  const check = document.createElement("div");
-  check.className = "check"; check.textContent = "✓";
-  check.onclick = () => toggleItem(item.id);
+  <div id="toast">
+    <div class="toast-icon">✓</div>
+    <span id="toast-text">Pedido copiado!</span>
+  </div>
 
-  const info = document.createElement("div");
-  info.className = "info";
-  const tagExtra = item.floor ? `<span class="tag-box tag-floor">FLOOR</span>` : "";
-  info.innerHTML = `<div class="nome">${item.nome}${item.tag ? `<span class="tag-box">${item.tag}</span>` : ""}${tagExtra}</div><div class="pt">${item.pt}</div>`;
-  info.onclick = () => toggleItem(item.id);
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-logo-wrap">
+        <img src="logo-fabis.png" alt="Fabi's Grill">
+      </div>
+      <h2>Fabi<span style="color:var(--dourado)">'</span>s Grill</h2>
+      <div class="login-subtitle">Staff Access</div>
 
-  const qty = document.createElement("div");
-  qty.className = "qty";
-  const btnMenos = document.createElement("button"); btnMenos.textContent = "−";
-  btnMenos.onclick = (e) => { e.stopPropagation(); alterarQtd(item.id, -1); };
-  const input = document.createElement("input");
-  input.type = "number"; input.min = "0"; input.value = qtd;
-  input.onclick = (e) => e.stopPropagation();
-  input.onchange = (e) => {
-    const v = Math.max(0, parseInt(e.target.value) || 0);
-    if (v > 0) estado[item.id] = v; else delete estado[item.id];
-    guardarNaCloud(); renderTabsOnly(); renderList();
+      <div class="login-input-wrap">
+        <span class="input-icon">👤</span>
+        <input type="text" id="input-staff-name" placeholder="Enter your name" autocomplete="off">
+      </div>
+
+      <button id="btn-enter">Start</button>
+
+      <div class="login-footer">
+        <strong>Temple Bar</strong> · Dublin
+      </div>
+    </div>
+    <div class="login-version">Fabi's Grill · V1.0</div>
+  </div>
+
+  <div id="app-principal">
+    <div class="sync-status oculto" id="syncStatus" data-i18n="synced">Synced</div>
+
+    <header>
+      <button class="menu-btn" id="menuBtn">
+        <div class="hamburger"><span></span><span></span><span></span><span></span></div>
+      </button>
+      <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+
+      <div class="header-avatar" id="headerAvatar" title="View Profile">
+        <img id="headerAvatarImg" src="">
+        <span id="headerAvatarInitials"></span>
+      </div>
+    </header>
+
+    <div class="welcome-bar">👋 <span id="welcome-text">Welcome!</span></div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="toolbar">
+      <input type="search" id="busca" placeholder="Search item..." data-i18n-placeholder="searchPlaceholder">
+      <button id="btnLimpar" class="danger" data-i18n="clearAll">Clear all</button>
+    </div>
+
+    <main id="lista"></main>
+
+    <footer>
+      <div class="resumo"><strong id="totalItens">0</strong> <span data-i18n="itemsSelected">items selected</span></div>
+      <button id="btnVerPedido" disabled data-i18n="viewOrder">View order</button>
+    </footer>
+
+    <!-- MODAL RESUMO -->
+    <div class="modal-bg" id="modalBg">
+      <div class="modal">
+        <header>
+          <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <p class="subtitulo" data-i18n="orderSummary">Order Summary</p>
+        </header>
+        <div class="conteudo"><pre id="textoPedido"></pre></div>
+        <div class="acoes">
+          <button class="fechar" id="btnFechar" data-i18n="close">Close</button>
+          <button class="copiar" id="btnCopiar" data-i18n="copy">Copy</button>
+        </div>
+        <div class="supplier-section">
+          <div class="supplier-label" data-i18n="sendTo">📲 Send order to:</div>
+          <div class="supplier-buttons">
+            <button class="supplier-btn whatsapp-btn" data-supplier="ercan"><img src="logo-fabis.png">Ercan</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="sysco"><img src="icons/sysco.png">Sysco</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="musgrave"><img src="icons/musgrave.png">Musgrave</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="freshpoint"><img src="icons/freshpoint.png">Freshpoint</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL ESTOQUE -->
+    <div class="modal-bg" id="estoqueBg">
+      <div class="modal">
+        <header>
+          <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <p class="subtitulo" data-i18n="stockTitle">📦 Stock / Estoque</p>
+        </header>
+        <div class="conteudo">
+          <div class="estoque-info" id="estoqueInfo"></div>
+          <ul class="estoque-list" id="estoqueList"></ul>
+        </div>
+        <div class="acoes" style="justify-content: space-between;">
+          <button class="fechar" id="btnEstoqueClose" data-i18n="close" style="flex: 1;">Close</button>
+          <button class="confirmar" id="btnEstoqueLimpar" style="flex: 1;" data-i18n="markReceived">Mark as Received</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PERFIL -->
+    <div class="modal-bg" id="profileBg">
+      <div class="modal">
+        <header>
+          <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <p class="subtitulo" data-i18n="staffProfile">Staff Profile</p>
+        </header>
+        <div class="conteudo">
+          <div class="profile-content">
+            <div class="profile-photo-wrap">
+              <img id="profileImg" class="profile-photo" style="display: none;">
+              <div id="profileInitials" class="profile-photo"></div>
+            </div>
+            <div class="profile-name" id="profileName">Name</div>
+
+            <button class="btn-change-photo" id="btnChangePhoto">
+              📷 <span data-i18n="changePhoto">Change Photo</span>
+            </button>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+          </div>
+        </div>
+        <div class="acoes">
+          <button class="fechar" id="btnProfileClose" data-i18n="close" style="flex: 1;">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CLEAR ALL -->
+    <div class="confirm-bg" id="confirmBg">
+      <div class="confirm-box">
+        <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="confirmAction">Confirm</div></div>
+        <div class="body">
+          <div class="icon-warn">⚠️</div>
+          <h2 data-i18n="clearTitle">Clear all items?</h2>
+          <p data-i18n="clearDesc">This will remove all selected items.</p>
+          <p class="confirm-count" id="confirmCount"></p>
+        </div>
+        <div class="acoes">
+          <button class="cancelar" id="btnConfirmCancel" data-i18n="cancel">Cancel</button>
+          <button class="confirmar" id="btnConfirmOk" data-i18n="clearAll">Clear all</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL REPEAT -->
+    <div class="confirm-bg" id="repeatBg">
+      <div class="confirm-box repeat-modal">
+        <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="attention">Attention</div></div>
+        <div class="body">
+          <div class="icon-warn">💡</div>
+          <h2 data-i18n="repeatTitle">Repeat Items?</h2>
+          <p data-i18n="repeatDesc">The following items were already ordered in your last order:</p>
+          <ul class="repeat-items-list" id="repeatItemsList"></ul>
+        </div>
+        <div class="acoes">
+          <button class="cancelar" id="btnRepeatCancel" data-i18n="review">Review</button>
+          <button class="confirmar" id="btnRepeatOk" data-i18n="confirmSend">Yes, Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL LOGOUT -->
+    <div class="confirm-bg" id="logoutBg">
+      <div class="confirm-box">
+        <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="logout">Logout</div></div>
+        <div class="body">
+          <div class="icon-warn">🚪</div>
+          <h2 data-i18n="logoutTitle">Log out?</h2>
+          <p data-i18n="logoutDesc">Are you sure you want to change user?</p>
+        </div>
+        <div class="acoes">
+          <button class="cancelar" id="btnLogoutCancel" data-i18n="cancel">Cancel</button>
+          <button class="confirmar" id="btnLogoutOk" data-i18n="logout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL ABOUT -->
+    <div class="confirm-bg" id="aboutBg">
+      <div class="confirm-box about-modal">
+        <div class="top">
+          <img src="logo-fabis.png" alt="Fabi's Grill">
+          <div class="sub" data-i18n="about">About</div>
+        </div>
+        <div class="body">
+          <div class="about-content">
+            <div class="icon-about">🔥</div>
+            <h2>Fabi<span class="apostrofo">'</span>s Grill</h2>
+            <div class="local">Temple Bar · Dublin</div>
+
+            <div class="dev-photo">
+              <img src="eduardo.jpg" alt="Eduardo Oliveira">
+            </div>
+
+            <div class="dev-name">
+              <div class="dev-label">Developed by</div>
+              <div class="dev-value">EOTECH <small>Eduardo Oliveira</small></div>
+            </div>
+
+            <div class="version-badge">VERSION 2.5
+              
+            </div>
+
+            <div class="footer-note">
+              © 2026 Fabi's Grill · All rights reserved<br>
+              Made with 🔥 in Dublin
+            </div>
+          </div>
+        </div>
+        <div class="acoes">
+          <button class="confirmar" id="btnAboutOk" style="background: linear-gradient(135deg, var(--dourado), var(--marrom)); box-shadow: 0 3px 10px rgba(200,135,58,.4);">
+            <span data-i18n="close">Close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-bg" id="sidebarBg">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <button class="fechar" id="btnSidebarClose">×</button>
+          <img src="logo-fabis.png" alt="Fabi's Grill">
+          <div class="sub" data-i18n="menu">Menu</div>
+        </div>
+        <div class="sidebar-body">
+          <button class="sidebar-item" id="menuSearch">
+            <div class="icone"><img src="icons/icon-search.png" alt="Search"></div>
+            <div class="texto"><div class="titulo" data-i18n="searchItems">Search Items</div></div>
+          </button>
+
+          <button class="sidebar-item" id="menuStock">
+            <div class="icone" style="background: linear-gradient(135deg, var(--verde), var(--verde-escuro));"><span style="font-size: 1.2rem;">📦</span></div>
+            <div class="texto"><div class="titulo" data-i18n="stock">Estoque</div><div class="desc" data-i18n="stockDesc">Last Order Status</div></div>
+          </button>
+
+          <button class="sidebar-item" id="menuStaff">
+            <div class="icone"><img src="icons/icon-staff.png" alt="Staff"></div>
+            <div class="texto"><div class="titulo" data-i18n="staffProfile">Staff Profile</div><div class="desc" data-i18n="viewProfile">View / Edit Profile</div></div>
+          </button>
+
+          <div class="sidebar-divider"></div>
+
+          <div class="lang-switch">
+            <span class="label"><img src="icons/icon-language.png" alt="Language"></span>
+            <button class="lang-btn" id="btnLangEN">EN</button>
+            <button class="lang-btn" id="btnLangPT">PT</button>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <button class="sidebar-item" id="menuAbout">
+            <div class="icone"><img src="icons/icon-about.png" alt="About"></div>
+            <div class="texto"><div class="titulo" data-i18n="about">About</div></div>
+          </button>
+
+          <button class="sidebar-item" id="menuClear">
+            <div class="icone"><img src="icons/icon-clear.png" alt="Clear"></div>
+            <div class="texto"><div class="titulo" data-i18n="clearAll">Clear All</div></div>
+          </button>
+
+          <div class="sidebar-divider"></div>
+
+          <button class="sidebar-item" id="menuLogout">
+            <div class="icone"><img src="icons/icon-logout.png" alt="Logout"></div>
+            <div class="texto"><div class="titulo" data-i18n="logout">Logout</div></div>
+          </button>
+        </div>
+        <div class="sidebar-footer"><strong>Fabi's Grill</strong><br>Temple Bar · Dublin</div>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set, get, child }
+    from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyByaIxOVLyiyas8F8HXM13EDfquQXta04U",
+    authDomain: "fabis-grill-2026.firebaseapp.com",
+    databaseURL: "https://fabis-grill-2026-default-rtdb.firebaseio.com",
+    projectId: "fabis-grill-2026",
+    storageBucket: "fabis-grill-2026.firebasestorage.app",
+    messagingSenderId: "775124154460",
+    appId: "1:775124154460:web:afcc334783ec6cf8368e99"
   };
-  const btnMais = document.createElement("button"); btnMais.textContent = "+";
-  btnMais.onclick = (e) => { e.stopPropagation(); alterarQtd(item.id, +1); };
 
-  qty.appendChild(btnMenos); qty.appendChild(input); qty.appendChild(btnMais);
-  div.appendChild(check); div.appendChild(info); div.appendChild(qty);
-  container.appendChild(div);
-}
+  const IMGBB_API_KEY = "44d857cb701a7d6a626e0d56587eeb42";
 
-function toggleItem(id) {
-  if (estado[id] && estado[id] > 0) delete estado[id];
-  else estado[id] = 1;
-  guardarNaCloud(); renderTabsOnly(); renderList();
-}
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const pedidoRef = ref(db, "pedido_atual");
+  const ultimoPedidoRef = ref(db, "ultimo_pedido");
+  const estoqueHistoricoRef = ref(db, "estoque_historico");
+  const perfisRef = ref(db, "perfis");
 
-function alterarQtd(id, delta) {
-  const atual = estado[id] || 0;
-  const novo = Math.max(0, atual + delta);
-  if (novo > 0) estado[id] = novo; else delete estado[id];
-  guardarNaCloud(); renderTabsOnly(); renderList();
-}
+  const FORNECEDORES = {
+    ercan: { nome: "Ercan", saudacao: "Hello Ercan, could you send it to Fabis Grill temple bar, " },
+    sysco: { nome: "Sysco", saudacao: "Hello Sysco, could you send it to Fabis Grill temple bar, " },
+    musgrave: { nome: "Musgrave", saudacao: "Hello Musgrave, could you send it to Fabis Grill temple bar, " },
+    freshpoint: { nome: "Freshpoint", saudacao: "Hello Freshpoint, could you send it to Fabis Grill temple bar, " }
+  };
+  const FORNECEDOR_DEFAULT = "ercan";
 
-function gerarTextoPedidoFornecedor(fornecedorKey) {
-  const config = FORNECEDORES[fornecedorKey] || FORNECEDORES[FORNECEDOR_DEFAULT];
-  const linhas = [config.saudacao, ""];
-  ITENS.forEach(item => {
-    const qtd = estado[item.id] || 0;
-    if (qtd > 0) linhas.push(`${qtd} ${item.nome} `);
-  });
-  linhas.push("", "Thank you! 🙏");
-  return linhas.join("\n");
-}
-
-/* ===== EVENTS ===== */
-document.getElementById("busca").addEventListener("input", (e) => {
-  filtro = e.target.value.toLowerCase().trim();
-  if (filtro) {
-    listaEl.innerHTML = "";
-    const fonte = ITENS;
-    const resultados = fonte.filter(i => (i.nome + " " + i.pt).toLowerCase().includes(filtro));
-    if (resultados.length === 0) {
-      const v = document.createElement("div"); v.className = "vazio";
-      v.textContent = idiomaAtual === "pt" ? "Nenhum item encontrado." : "No items found.";
-      listaEl.appendChild(v);
-    } else {
-      const frag = document.createDocumentFragment();
-      resultados.forEach(item => renderItem(item, frag));
-      listaEl.appendChild(frag);
+  const TRANSLATIONS = {
+    en: {
+      synced: "Synced", searchPlaceholder: "Search item...", clearAll: "Clear all", itemsSelected: "items selected",
+      viewOrder: "View order", orderSummary: "Order Summary", close: "Close", copy: "Copy", sendTo: "📲 Send to:",
+      confirmAction: "Confirm", clearTitle: "Clear all items?", clearDesc: "Remove all selected items.",
+      cancel: "Cancel", menu: "Menu", searchItems: "Search Items", stock: "Stock", stockDesc: "Last order status",
+      staffProfile: "Staff Profile", viewProfile: "View / Edit Profile", comingSoon: "Coming soon", about: "About", logout: "Logout",
+      welcome: "Welcome", enterName: "Enter your name", attention: "Attention", repeatTitle: "Repeat Items?",
+      repeatDesc: "Items already ordered in the last order:", review: "Review", confirmSend: "Yes, Send",
+      orderCopied: "Order copied!", nameRequired: "Please enter your name.", logoutTitle: "Log out?",
+      logoutDesc: "Change user?", stockTitle: "📦 Stock / Estoque", markReceived: "Mark as Received",
+      noStockHistory: "No recent order history.", lastOrderBy: "Order sent by", at: "at",
+      changePhoto: "Change Photo", uploading: "Uploading..."
+    },
+    pt: {
+      synced: "Sincronizado", searchPlaceholder: "Buscar item...", clearAll: "Limpar tudo", itemsSelected: "itens selecionados",
+      viewOrder: "Ver pedido", orderSummary: "Resumo do Pedido", close: "Fechar", copy: "Copiar", sendTo: "📲 Enviar para:",
+      confirmAction: "Confirmar", clearTitle: "Limpar todos os itens?", clearDesc: "Remover todos os itens selecionados.",
+      cancel: "Cancelar", menu: "Menu", searchItems: "Buscar Itens", stock: "Estoque", stockDesc: "Último pedido",
+      staffProfile: "Perfil do Staff", viewProfile: "Ver / Editar Perfil", comingSoon: "Em breve", about: "Sobre", logout: "Sair",
+      welcome: "Bem-vindo", enterName: "Digite seu nome", attention: "Atenção", repeatTitle: "Itens Repetidos?",
+      repeatDesc: "Itens já pedidos no último pedido:", review: "Revisar", confirmSend: "Sim, Enviar",
+      orderCopied: "Pedido copiado!", nameRequired: "Por favor, digite seu nome.", logoutTitle: "Sair?",
+      logoutDesc: "Trocar de usuário?", stockTitle: "📦 Estoque", markReceived: "Marcar como Recebido",
+      noStockHistory: "Nenhum histórico recente.", lastOrderBy: "Pedido enviado por", at: "às",
+      changePhoto: "Alterar Foto", uploading: "Enviando..."
     }
-    atualizarTotal();
-    return;
+  };
+
+  let idiomaAtual = localStorage.getItem("fabis_lang") || "en";
+
+  function aplicarIdioma(lang) {
+    idiomaAtual = lang;
+    localStorage.setItem("fabis_lang", lang);
+    const t = TRANSLATIONS[lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const chave = el.getAttribute("data-i18n");
+      if (t[chave]) el.textContent = t[chave];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const chave = el.getAttribute("data-i18n-placeholder");
+      if (t[chave]) el.placeholder = t[chave];
+    });
+    document.getElementById("btnLangEN").classList.toggle("ativa", lang === "en");
+    document.getElementById("btnLangPT").classList.toggle("ativa", lang === "pt");
+    const staffName = localStorage.getItem("fabis_staff_name");
+    if (staffName) document.getElementById("welcome-text").textContent = `${t.welcome}, ${staffName}!`;
+    const inputLogin = document.getElementById("input-staff-name");
+    if (inputLogin) inputLogin.placeholder = t.enterName;
   }
-  renderList();
-});
 
-let fornecedorPendente = null;
-let isCopyAction = false;
+  const ITENS = [
+    { id: "iceberg", nome: "box iceberg lettuce", pt: "Alface americana", tag: "BOX" },
+    { id: "cabbage", nome: "box York cabbage", pt: "Couve", tag: "BOX" },
+    { id: "carrots", nome: "bag carrots 10kg", pt: "Cenoura", tag: "BAG" },
+    { id: "tomatoes", nome: "Tomatoes (57-67mm) 1x6 KG", pt: "Tomate" },
+    { id: "mushrooms", nome: "box mushrooms", pt: "Cogumelos", tag: "BOX" },
+    { id: "spring_onion", nome: "fresh spring onion", pt: "Cebolinha" },
+    { id: "green_lime", nome: "green lime", pt: "Lima verde" },
+    { id: "parsley", nome: "fresh parsley", pt: "Salsa" },
+    { id: "coriander", nome: "fresh coriander", pt: "Coentros" },
+    { id: "sweet_corn", nome: "sweet corn", pt: "Milho doce" },
+    { id: "passion_fruit", nome: "passion fruit", pt: "Maracujá" },
+    { id: "pineapple", nome: "box fresh pineapple", pt: "Abacaxi", tag: "BOX", floor: true },
+    { id: "orange", nome: "box fresh orange", pt: "Laranja", tag: "BOX", floor: true },
+    { id: "striploin", nome: "Irish Beef Roasting Striploin 1x7.5-11 KG", pt: "Contra filé" },
+    { id: "pork_belly", nome: "pork belly", pt: "Barriga de porco" },
+    { id: "eggs", nome: "tray of eggs", pt: "Ovos", tag: "TRAY" },
+    { id: "olive_oil", nome: "olive oil", pt: "Azeite" },
+    { id: "fresh_cream", nome: "fresh cream", pt: "Creme de leite" },
+    { id: "cheese_unit", nome: "bag of cheese unit", pt: "Queijo mussarela", tag: "BAG" },
+    { id: "peeled_garlic", nome: "peeled garlic", pt: "Alho descascado" },
+    { id: "tofu", nome: "tofu", pt: "Tofu" },
+    { id: "peeled_tomato", nome: "Ardita Peeled Tomato 6x2.5 KG", pt: "Molho tomate" },
+    { id: "cream_flour", nome: "Odlums Cream Flour 1x25 KG", pt: "Trigo" },
+    { id: "french_fries", nome: "Sysco French Fries 6x6", pt: "Batata frita" },
+    { id: "bread_crumbs", nome: "bread crumbs", pt: "Farinha de rosca" },
+    { id: "vinegar", nome: "vinegar", pt: "Vinagre" },
+    { id: "sea_salt", nome: "sea salt", pt: "Sal marinho" },
+    { id: "smoked_paprika", nome: "bag of smoked paprika", pt: "Paprica defumada", tag: "BAG" },
+    { id: "black_pepper", nome: "bag of black pepper powder", pt: "Pimenta do reino", tag: "BAG" },
+    { id: "puck", nome: "puck spread", pt: "Puck (manteiga)" },
+    { id: "mayo_10kg", nome: "mayo 10kg", pt: "Maionese 10kg" },
+    { id: "mayo_sachets", nome: "mayonnaise sachets", pt: "Maionese sachês", floor: true },
+    { id: "ketchup", nome: "ketchup", pt: "Ketchup" },
+    { id: "ketchup_sachets", nome: "ketchup sachets", pt: "Ketchup sachês",floor: true },
+    { id: "tilda_rice", nome: "bag blue Tilda rice", pt: "Arroz", tag: "BAG" },
+    { id: "potatoes", nome: "Griffin Potatoes 1x10 KG", pt: "Batata" },
+    { id: "coke_zero_330", nome: "pack of coke zero 330ml", pt: "Coca-Cola Zero 330ml", tag: "PACK", floor: true },
+    { id: "coke_zero_500", nome: "pack of coke zero 500ml", pt: "Coca-Cola Zero 500ml", tag: "PACK", floor: true },
+    { id: "coke_cola_330", nome: "pack of coke cola 330ml", pt: "Coca-Cola 330ml", tag: "PACK", floor: true },
+    { id: "coke_cola_500", nome: "pack of coke cola 500ml", pt: "Coca-Cola 500ml", tag: "PACK", floor: true },
+    { id: "sparkling", nome: "pack of sparkling water 500ml", pt: "Água com gás", tag: "PACK", floor: true },
+    { id: "still_water", nome: "pack of still water 500ml", pt: "Água sem gás", tag: "PACK", floor: true },
+    { id: "blue_paper", nome: "Blue Centrefeed Roll 2ply 1x6 EA", pt: "Blue paper" },
+    { id: "gloves", nome: "Vinyl Gloves Blue XL L M", pt: "Luva" },
+    { id: "toilet_roll", nome: "Mini Jumbo Toilet Roll 2ply", pt: "Papel higiênico" },
+    { id: "napkins", nome: "Tork White Lunch Napkin 2ply", pt: "Guardanapo", floor: true },
+    { id: "washing_up", nome: "washing up", pt: "Detergente louça" },
+    { id: "spray_wipe", nome: "T 001 SPRAY & WIPE", pt: "Limpa superfícies" },
+    { id: "yellow_sponge", nome: "yellow sponge", pt: "Esponja amarela" },
+    { id: "iron_sponge", nome: "iron sponge", pt: "Esponja de aço" },
+    { id: "c650", nome: "Clear Container 650cc", pt: "Embalagem C650" },
+    { id: "c500", nome: "c500", pt: "Embalagem C500" },
+    { id: "fish_chips", nome: "fish and chips box", pt: "Embalagem fish and chips" },
+    { id: "salad_375", nome: "square salad containers 375 ml", pt: "Embalagem salada" },
+    { id: "sos_bags", nome: "S.O.S brown carrier bags LARGE", pt: "Sacos S.O.S", tag: "BOX", floor: true }
+  ];
 
-document.querySelectorAll(".supplier-btn[data-supplier]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const fornecedor = btn.dataset.supplier;
+  const CATEGORIAS = [
+    { id: "vegetais", nomeEN: "🥬 Vegetables/Fruits", nomePT: "🥬 Vegetais/Frutas" },
+    { id: "carnes", nomeEN: "🥩 Meat", nomePT: "🥩 Carnes" },
+    { id: "mercearia", nomeEN: "🧂 Grocery", nomePT: "🧂 Mercearia" },
+    { id: "paes", nomeEN: "🍞 Bread/Rice", nomePT: "🍞 Pães/Arroz" },
+    { id: "bebidas", nomeEN: "🥤 Drinks", nomePT: "🥤 Bebidas" },
+    { id: "limpeza", nomeEN: "🧴 Cleaning", nomePT: "🧴 Limpeza" },
+    { id: "embalagem", nomeEN: "📦 Packaging", nomePT: "📦 Embalagem" },
+    { id: "floor", nomeEN: "🍽️ Floor", nomePT: "🍽️ Floor", especial: true }
+  ];
+
+  const CATEGORIA_POR_ID = {};
+  ["iceberg","cabbage","carrots","tomatoes","mushrooms","spring_onion","green_lime","parsley","coriander","sweet_corn","passion_fruit","pineapple","orange"].forEach(id => CATEGORIA_POR_ID[id] = "vegetais");
+  ["striploin","pork_belly","eggs"].forEach(id => CATEGORIA_POR_ID[id] = "carnes");
+  ["olive_oil","fresh_cream","cheese_unit","peeled_garlic","tofu","peeled_tomato","cream_flour","french_fries","bread_crumbs","vinegar","sea_salt","smoked_paprika","black_pepper","puck","mayo_10kg","mayo_sachets","ketchup","ketchup_sachets"].forEach(id => CATEGORIA_POR_ID[id] = "mercearia");
+  ["tilda_rice","potatoes"].forEach(id => CATEGORIA_POR_ID[id] = "paes");
+  ["coke_zero_330","coke_zero_500","coke_cola_330","coke_cola_500","sparkling","still_water"].forEach(id => CATEGORIA_POR_ID[id] = "bebidas");
+  ["blue_paper","gloves","toilet_roll","napkins","washing_up","spray_wipe","yellow_sponge","iron_sponge"].forEach(id => CATEGORIA_POR_ID[id] = "limpeza");
+  ["c650","c500","fish_chips","salad_375","sos_bags"].forEach(id => CATEGORIA_POR_ID[id] = "embalagem");
+
+  let estado = {};
+  let filtro = "";
+  let abaAtiva = "vegetais";
+  let primeiraCarga = true;
+  let ultimoPedidoSincronizado = {};
+  let estoqueHistorico = null;
+  let perfis = {};
+
+  const syncEl = document.getElementById("syncStatus");
+  let syncTimeout = null;
+
+  function mostrarStatus(chaveTexto, tipo) {
+    syncEl.textContent = TRANSLATIONS[idiomaAtual][chaveTexto] || chaveTexto;
+    syncEl.className = "sync-status " + tipo;
+    clearTimeout(syncTimeout);
+    syncTimeout = setTimeout(() => syncEl.classList.add("oculto"), 1500);
+  }
+
+  let toastTimeout = null;
+  function mostrarToast(mensagem, tipo = "sucesso") {
+    const toast = document.getElementById("toast");
+    const text = document.getElementById("toast-text");
+    const icon = toast.querySelector(".toast-icon");
+    text.textContent = mensagem;
+    toast.className = tipo === "erro" ? "erro visivel" : "visivel";
+    icon.textContent = tipo === "erro" ? "✕" : "✓";
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => { toast.classList.remove("visivel"); }, 1500);
+  }
+
+  /* ===== FIREBASE LISTENERS ===== */
+  onValue(ultimoPedidoRef, (snapshot) => { ultimoPedidoSincronizado = snapshot.val() || {}; });
+  onValue(estoqueHistoricoRef, (snapshot) => { estoqueHistorico = snapshot.val() || null; });
+  onValue(perfisRef, (snapshot) => {
+    perfis = snapshot.val() || {};
+    renderPerfil();
+    renderHeaderAvatar();
+  });
+
+  onValue(pedidoRef, (snapshot) => {
+    const dados = snapshot.val();
+    const novoEstado = {};
+    if (dados && typeof dados === "object") {
+      Object.keys(dados).forEach(k => {
+        if (ITENS.some(i => i.id === k) && dados[k] > 0) novoEstado[k] = dados[k];
+      });
+    }
+    estado = novoEstado;
+    renderTabsOnly();
+    renderList();
+    if (primeiraCarga) primeiraCarga = false;
+    else mostrarStatus("synced", "online");
+  });
+
+  async function guardarNaCloud() {
+    mostrarStatus("synced", "saving");
+    try {
+      await set(pedidoRef, estado);
+      mostrarStatus("synced", "online");
+    } catch (e) {
+      console.error("Error saving:", e);
+      mostrarStatus("synced", "offline");
+    }
+  }
+
+  async function salvarComoUltimoPedido() {
+    try {
+      const itensParaSalvar = {};
+      ITENS.forEach(item => {
+        const qtd = estado[item.id] || 0;
+        if (qtd > 0) itensParaSalvar[item.id] = qtd;
+      });
+      await set(ultimoPedidoRef, itensParaSalvar);
+    } catch (e) { console.error(e); }
+  }
+
+  async function salvarHistoricoEstoque() {
+    const staffName = localStorage.getItem("fabis_staff_name") || "Unknown";
+    const agora = new Date();
+    const dataFormatada = agora.toLocaleString(idiomaAtual === "pt" ? "pt-PT" : "en-GB", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+    });
+
+    try {
+      const dados = { staff: staffName, data: dataFormatada, itens: {} };
+      ITENS.forEach(item => {
+        const qtd = estado[item.id] || 0;
+        if (qtd > 0) dados.itens[item.id] = { nome: item.nome, qtd: qtd };
+      });
+      await set(estoqueHistoricoRef, dados);
+    } catch (e) { console.error(e); }
+  }
+
+  /* ===== RENDER ===== */
+  const tabsEl = document.getElementById("tabs");
+  const listaEl = document.getElementById("lista");
+  const totalEl = document.getElementById("totalItens");
+  const btnVer = document.getElementById("btnVerPedido");
+
+  function atualizarTotal() {
+    const total = Object.values(estado).reduce((a, b) => a + b, 0);
+    totalEl.textContent = total;
+    btnVer.disabled = total === 0;
+  }
+
+  function getItensDaAba() {
+    if (abaAtiva === "floor") return ITENS.filter(i => i.floor === true);
+    return ITENS.filter(i => CATEGORIA_POR_ID[i.id] === abaAtiva);
+  }
+
+  function renderList(animar = false) {
+    if (animar) { listaEl.classList.add("transitioning"); listaEl.classList.remove("entrando"); }
+    const doRender = () => {
+      listaEl.innerHTML = "";
+      const itensAba = getItensDaAba();
+      const itensFiltrados = itensAba.filter(i => (i.nome + " " + i.pt).toLowerCase().includes(filtro));
+      if (itensFiltrados.length === 0) {
+        const v = document.createElement("div"); v.className = "vazio";
+        v.textContent = idiomaAtual === "pt" ? "Nenhum item." : "No items.";
+        listaEl.appendChild(v);
+      } else {
+        const frag = document.createDocumentFragment();
+        itensFiltrados.forEach(item => renderItem(item, frag));
+        listaEl.appendChild(frag);
+      }
+      atualizarTotal();
+      if (animar) requestAnimationFrame(() => { listaEl.classList.remove("transitioning"); listaEl.classList.add("entrando"); });
+    };
+    if (animar) setTimeout(doRender, 100); else doRender();
+  }
+
+  function renderTabsOnly() {
+    const tabButtons = tabsEl.querySelectorAll(".tab");
+    CATEGORIAS.forEach((cat, idx) => {
+      const btn = tabButtons[idx];
+      if (!btn) return;
+      if (cat.id === abaAtiva) btn.classList.add("ativa"); else btn.classList.remove("ativa");
+      let selecionados = 0;
+      if (cat.id === "floor") {
+        selecionados = ITENS.filter(i => i.floor === true).reduce((s, i) => s + (estado[i.id] || 0), 0);
+      } else {
+        const idsCat = Object.keys(CATEGORIA_POR_ID).filter(id => CATEGORIA_POR_ID[id] === cat.id);
+        selecionados = idsCat.reduce((s, id) => s + (estado[id] || 0), 0);
+      }
+      const badgeExistente = btn.querySelector(".badge");
+      if (selecionados > 0) {
+        if (badgeExistente) badgeExistente.textContent = selecionados;
+        else {
+          const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = selecionados; btn.appendChild(badge);
+        }
+      } else if (badgeExistente) badgeExistente.remove();
+    });
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    CATEGORIAS.forEach(cat => {
+      let selecionados = 0;
+      if (cat.id === "floor") {
+        selecionados = ITENS.filter(i => i.floor === true).reduce((s, i) => s + (estado[i.id] || 0), 0);
+      } else {
+        const idsCat = Object.keys(CATEGORIA_POR_ID).filter(id => CATEGORIA_POR_ID[id] === cat.id);
+        selecionados = idsCat.reduce((s, id) => s + (estado[id] || 0), 0);
+      }
+      const nome = idiomaAtual === "pt" ? cat.nomePT : cat.nomeEN;
+      const btn = document.createElement("button");
+      btn.className = "tab" + (abaAtiva === cat.id ? " ativa" : "") + (cat.especial ? " tab-floor" : "");
+      btn.innerHTML = nome + (selecionados > 0 ? `<span class="badge">${selecionados}</span>` : "");
+      btn.onclick = () => {
+        if (abaAtiva === cat.id) return;
+        abaAtiva = cat.id; filtro = "";
+        document.getElementById("busca").value = "";
+        renderTabsOnly(); renderList(true);
+      };
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function render(animar = false) { renderTabs(); renderList(animar); }
+
+  function renderItem(item, container) {
+    const qtd = estado[item.id] || 0;
+    const isFloorView = abaAtiva === "floor";
+    const div = document.createElement("div");
+    div.className = "item" + (qtd > 0 ? " selecionado" : "") + (qtd > 0 && isFloorView ? " floor-sel" : "");
+
+    const check = document.createElement("div");
+    check.className = "check"; check.textContent = "✓";
+    check.onclick = () => toggleItem(item.id);
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const tagExtra = item.floor ? `<span class="tag-box tag-floor">FLOOR</span>` : "";
+    info.innerHTML = `<div class="nome">${item.nome}${item.tag ? `<span class="tag-box">${item.tag}</span>` : ""}${tagExtra}</div><div class="pt">${item.pt}</div>`;
+    info.onclick = () => toggleItem(item.id);
+
+    const qty = document.createElement("div");
+    qty.className = "qty";
+    const btnMenos = document.createElement("button"); btnMenos.textContent = "−";
+    btnMenos.onclick = (e) => { e.stopPropagation(); alterarQtd(item.id, -1); };
+    const input = document.createElement("input");
+    input.type = "number"; input.min = "0"; input.value = qtd;
+    input.onclick = (e) => e.stopPropagation();
+    input.onchange = (e) => {
+      const v = Math.max(0, parseInt(e.target.value) || 0);
+      if (v > 0) estado[item.id] = v; else delete estado[item.id];
+      guardarNaCloud(); renderTabsOnly(); renderList();
+    };
+    const btnMais = document.createElement("button"); btnMais.textContent = "+";
+    btnMais.onclick = (e) => { e.stopPropagation(); alterarQtd(item.id, +1); };
+
+    qty.appendChild(btnMenos); qty.appendChild(input); qty.appendChild(btnMais);
+    div.appendChild(check); div.appendChild(info); div.appendChild(qty);
+    container.appendChild(div);
+  }
+
+  function toggleItem(id) {
+    if (estado[id] && estado[id] > 0) delete estado[id];
+    else estado[id] = 1;
+    guardarNaCloud(); renderTabsOnly(); renderList();
+  }
+
+  function alterarQtd(id, delta) {
+    const atual = estado[id] || 0;
+    const novo = Math.max(0, atual + delta);
+    if (novo > 0) estado[id] = novo; else delete estado[id];
+    guardarNaCloud(); renderTabsOnly(); renderList();
+  }
+
+  function gerarTextoPedidoFornecedor(fornecedorKey) {
+    const config = FORNECEDORES[fornecedorKey] || FORNECEDORES[FORNECEDOR_DEFAULT];
+    const linhas = [config.saudacao, ""];
+    ITENS.forEach(item => {
+      const qtd = estado[item.id] || 0;
+      if (qtd > 0) linhas.push(`${qtd} ${item.nome} `);
+    });
+    linhas.push("", "Thank you! 🙏");
+    return linhas.join("\n");
+  }
+
+  /* ===== EVENTS ===== */
+  document.getElementById("busca").addEventListener("input", (e) => {
+    filtro = e.target.value.toLowerCase().trim();
+    if (filtro) {
+      listaEl.innerHTML = "";
+      const fonte = ITENS;
+      const resultados = fonte.filter(i => (i.nome + " " + i.pt).toLowerCase().includes(filtro));
+      if (resultados.length === 0) {
+        const v = document.createElement("div"); v.className = "vazio";
+        v.textContent = idiomaAtual === "pt" ? "Nenhum item encontrado." : "No items found.";
+        listaEl.appendChild(v);
+      } else {
+        const frag = document.createDocumentFragment();
+        resultados.forEach(item => renderItem(item, frag));
+        listaEl.appendChild(frag);
+      }
+      atualizarTotal();
+      return;
+    }
+    renderList();
+  });
+
+  let fornecedorPendente = null;
+  let isCopyAction = false;
+
+  document.querySelectorAll(".supplier-btn[data-supplier]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const fornecedor = btn.dataset.supplier;
+      const itensRepetidos = [];
+      Object.keys(estado).forEach(idAtual => {
+        if (estado[idAtual] > 0 && ultimoPedidoSincronizado[idAtual] > 0) {
+          const itemDb = ITENS.find(i => i.id === idAtual);
+          if (itemDb) itensRepetidos.push(itemDb.nome);
+        }
+      });
+
+      if (itensRepetidos.length > 0) {
+        fornecedorPendente = fornecedor; isCopyAction = false;
+        const listaEl = document.getElementById("repeatItemsList");
+        listaEl.innerHTML = "";
+        itensRepetidos.forEach(nome => { const li = document.createElement("li"); li.textContent = nome; listaEl.appendChild(li); });
+        modalBg.classList.remove("aberto");
+        document.getElementById("repeatBg").classList.add("aberto");
+      } else {
+        enviarParaWhatsApp(fornecedor);
+      }
+    });
+  });
+
+  document.getElementById("btnCopiar").addEventListener("click", async () => {
+    const texto = gerarTextoPedidoFornecedor(FORNECEDOR_DEFAULT);
     const itensRepetidos = [];
     Object.keys(estado).forEach(idAtual => {
       if (estado[idAtual] > 0 && ultimoPedidoSincronizado[idAtual] > 0) {
@@ -1557,384 +1766,361 @@ document.querySelectorAll(".supplier-btn[data-supplier]").forEach(btn => {
     });
 
     if (itensRepetidos.length > 0) {
-      fornecedorPendente = fornecedor; isCopyAction = false;
+      isCopyAction = true; fornecedorPendente = FORNECEDOR_DEFAULT;
       const listaEl = document.getElementById("repeatItemsList");
       listaEl.innerHTML = "";
       itensRepetidos.forEach(nome => { const li = document.createElement("li"); li.textContent = nome; listaEl.appendChild(li); });
       modalBg.classList.remove("aberto");
       document.getElementById("repeatBg").classList.add("aberto");
     } else {
-      enviarParaWhatsApp(fornecedor);
-    }
-  });
-});
-
-document.getElementById("btnCopiar").addEventListener("click", async () => {
-  const texto = gerarTextoPedidoFornecedor(FORNECEDOR_DEFAULT);
-  const itensRepetidos = [];
-  Object.keys(estado).forEach(idAtual => {
-    if (estado[idAtual] > 0 && ultimoPedidoSincronizado[idAtual] > 0) {
-      const itemDb = ITENS.find(i => i.id === idAtual);
-      if (itemDb) itensRepetidos.push(itemDb.nome);
+      executarCopia(texto);
     }
   });
 
-  if (itensRepetidos.length > 0) {
-    isCopyAction = true; fornecedorPendente = FORNECEDOR_DEFAULT;
-    const listaEl = document.getElementById("repeatItemsList");
-    listaEl.innerHTML = "";
-    itensRepetidos.forEach(nome => { const li = document.createElement("li"); li.textContent = nome; listaEl.appendChild(li); });
+  async function executarCopia(texto) {
+    mostrarToast(TRANSLATIONS[idiomaAtual].orderCopied, "sucesso");
     modalBg.classList.remove("aberto");
-    document.getElementById("repeatBg").classList.add("aberto");
-  } else {
-    executarCopia(texto);
-  }
-});
-
-async function executarCopia(texto) {
-  mostrarToast(TRANSLATIONS[idiomaAtual].orderCopied, "sucesso");
-  modalBg.classList.remove("aberto");
-  try {
-    await navigator.clipboard.writeText(texto);
-    await salvarComoUltimoPedido();
-    await salvarHistoricoEstoque();
-  } catch {
-    const range = document.createRange();
-    range.selectNode(document.getElementById("textoPedido"));
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
-    document.execCommand("copy");
-    await salvarComoUltimoPedido();
-    await salvarHistoricoEstoque();
-  }
-}
-
-function enviarParaWhatsApp(fornecedorKey) {
-  const texto = gerarTextoPedidoFornecedor(fornecedorKey);
-  const textoCodificado = encodeURIComponent(texto);
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const url = isMobile ? `whatsapp://send?text=${textoCodificado}` : `https://wa.me/?text=${textoCodificado}`;
-
-  salvarComoUltimoPedido();
-  salvarHistoricoEstoque();
-
-  window.open(url, "_blank");
-  modalBg.classList.remove("aberto");
-}
-
-/* ===== MODAIS ===== */
-const modalBg = document.getElementById("modalBg");
-const textoPedido = document.getElementById("textoPedido");
-
-document.getElementById("btnVerPedido").addEventListener("click", () => {
-  textoPedido.textContent = gerarTextoPedidoFornecedor(FORNECEDOR_DEFAULT);
-  modalBg.classList.add("aberto");
-});
-document.getElementById("btnFechar").addEventListener("click", () => modalBg.classList.remove("aberto"));
-modalBg.addEventListener("click", (e) => { if (e.target === modalBg) modalBg.classList.remove("aberto"); });
-
-const repeatBg = document.getElementById("repeatBg");
-document.getElementById("btnRepeatCancel").addEventListener("click", () => {
-  repeatBg.classList.remove("aberto");
-  setTimeout(() => modalBg.classList.add("aberto"), 200);
-});
-document.getElementById("btnRepeatOk").addEventListener("click", () => {
-  repeatBg.classList.remove("aberto");
-  if (isCopyAction) { executarCopia(gerarTextoPedidoFornecedor(FORNECEDOR_DEFAULT)); isCopyAction = false; }
-  else if (fornecedorPendente) { enviarParaWhatsApp(fornecedorPendente); }
-  fornecedorPendente = null;
-});
-repeatBg.addEventListener("click", (e) => { if (e.target === repeatBg) repeatBg.classList.remove("aberto"); });
-
-/* ===== MODAL ESTOQUE ===== */
-const estoqueBg = document.getElementById("estoqueBg");
-const estoqueList = document.getElementById("estoqueList");
-const estoqueInfo = document.getElementById("estoqueInfo");
-
-function renderEstoque() {
-  estoqueList.innerHTML = "";
-  if (!estoqueHistorico || !estoqueHistorico.itens || Object.keys(estoqueHistorico.itens).length === 0) {
-    estoqueInfo.textContent = TRANSLATIONS[idiomaAtual].noStockHistory;
-    document.getElementById("btnEstoqueLimpar").style.display = "none";
-    return;
+    try {
+      await navigator.clipboard.writeText(texto);
+      await salvarComoUltimoPedido();
+      await salvarHistoricoEstoque();
+    } catch {
+      const range = document.createRange();
+      range.selectNode(document.getElementById("textoPedido"));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand("copy");
+      await salvarComoUltimoPedido();
+      await salvarHistoricoEstoque();
+    }
   }
 
-  document.getElementById("btnEstoqueLimpar").style.display = "block";
-  estoqueInfo.textContent = `${TRANSLATIONS[idiomaAtual].lastOrderBy} ${estoqueHistorico.staff} ${TRANSLATIONS[idiomaAtual].at} ${estoqueHistorico.data}`;
+  function enviarParaWhatsApp(fornecedorKey) {
+    const texto = gerarTextoPedidoFornecedor(fornecedorKey);
+    const textoCodificado = encodeURIComponent(texto);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const url = isMobile ? `whatsapp://send?text=${textoCodificado}` : `https://wa.me/?text=${textoCodificado}`;
 
-  Object.values(estoqueHistorico.itens).forEach(item => {
-    const li = document.createElement("li");
-    li.className = "estoque-item";
-    li.innerHTML = `<span>${item.nome}</span> <span class="qtd">${item.qtd}</span>`;
-    estoqueList.appendChild(li);
+    salvarComoUltimoPedido();
+    salvarHistoricoEstoque();
+
+    window.open(url, "_blank");
+    modalBg.classList.remove("aberto");
+  }
+
+  /* ===== MODAIS ===== */
+  const modalBg = document.getElementById("modalBg");
+  const textoPedido = document.getElementById("textoPedido");
+
+  document.getElementById("btnVerPedido").addEventListener("click", () => {
+    textoPedido.textContent = gerarTextoPedidoFornecedor(FORNECEDOR_DEFAULT);
+    modalBg.classList.add("aberto");
   });
-}
+  document.getElementById("btnFechar").addEventListener("click", () => modalBg.classList.remove("aberto"));
+  modalBg.addEventListener("click", (e) => { if (e.target === modalBg) modalBg.classList.remove("aberto"); });
 
-document.getElementById("menuStock").addEventListener("click", () => {
-  fecharSidebar();
-  setTimeout(() => { renderEstoque(); estoqueBg.classList.add("aberto"); }, 250);
-});
+  const repeatBg = document.getElementById("repeatBg");
+  document.getElementById("btnRepeatCancel").addEventListener("click", () => {
+    repeatBg.classList.remove("aberto");
+    setTimeout(() => modalBg.classList.add("aberto"), 200);
+  });
+  document.getElementById("btnRepeatOk").addEventListener("click", () => {
+    repeatBg.classList.remove("aberto");
+    if (isCopyAction) { executarCopia(gerarTextoPedidoFornecedor(FORNECEDOR_DEFAULT)); isCopyAction = false; }
+    else if (fornecedorPendente) { enviarParaWhatsApp(fornecedorPendente); }
+    fornecedorPendente = null;
+  });
+  repeatBg.addEventListener("click", (e) => { if (e.target === repeatBg) repeatBg.classList.remove("aberto"); });
 
-document.getElementById("btnEstoqueClose").addEventListener("click", () => estoqueBg.classList.remove("aberto"));
+  /* ===== MODAL ESTOQUE ===== */
+  const estoqueBg = document.getElementById("estoqueBg");
+  const estoqueList = document.getElementById("estoqueList");
+  const estoqueInfo = document.getElementById("estoqueInfo");
 
-document.getElementById("btnEstoqueLimpar").addEventListener("click", async () => {
-  try {
-    await set(estoqueHistoricoRef, null);
-    mostrarToast(idiomaAtual === "pt" ? "Histórico limpo!" : "History cleared!", "sucesso");
-    estoqueBg.classList.remove("aberto");
-  } catch (e) { console.error(e); mostrarToast("Error", "erro"); }
-});
+  function renderEstoque() {
+    estoqueList.innerHTML = "";
+    if (!estoqueHistorico || !estoqueHistorico.itens || Object.keys(estoqueHistorico.itens).length === 0) {
+      estoqueInfo.textContent = TRANSLATIONS[idiomaAtual].noStockHistory;
+      document.getElementById("btnEstoqueLimpar").style.display = "none";
+      return;
+    }
 
-estoqueBg.addEventListener("click", (e) => { if (e.target === estoqueBg) estoqueBg.classList.remove("aberto"); });
+    document.getElementById("btnEstoqueLimpar").style.display = "block";
+    estoqueInfo.textContent = `${TRANSLATIONS[idiomaAtual].lastOrderBy} ${estoqueHistorico.staff} ${TRANSLATIONS[idiomaAtual].at} ${estoqueHistorico.data}`;
 
-/* ===== PERFIL ===== */
-const profileBg = document.getElementById("profileBg");
-const profileName = document.getElementById("profileName");
-const profileImg = document.getElementById("profileImg");
-const profileInitials = document.getElementById("profileInitials");
-const fileInput = document.getElementById("fileInput");
-const btnChangePhoto = document.getElementById("btnChangePhoto");
-
-const headerAvatar = document.getElementById("headerAvatar");
-const headerAvatarImg = document.getElementById("headerAvatarImg");
-const headerAvatarInitials = document.getElementById("headerAvatarInitials");
-
-function renderPerfil() {
-  const staffName = localStorage.getItem("fabis_staff_name") || "";
-  if (!staffName) return;
-
-  profileName.textContent = staffName;
-  const perfil = perfis[staffName];
-
-  if (perfil && perfil.foto) {
-    profileImg.src = perfil.foto;
-    profileImg.style.display = "block";
-    profileInitials.style.display = "none";
-  } else {
-    profileImg.style.display = "none";
-    profileInitials.style.display = "flex";
-    profileInitials.textContent = staffName.charAt(0).toUpperCase();
-  }
-}
-
-function renderHeaderAvatar() {
-  const staffName = localStorage.getItem("fabis_staff_name") || "";
-  if (!staffName) return;
-
-  const perfil = perfis[staffName];
-
-  if (perfil && perfil.foto) {
-    headerAvatarImg.src = perfil.foto;
-    headerAvatarImg.style.display = "block";
-    headerAvatarInitials.style.display = "none";
-  } else {
-    headerAvatarImg.style.display = "none";
-    headerAvatarInitials.style.display = "block";
-    headerAvatarInitials.textContent = staffName.charAt(0).toUpperCase();
-  }
-}
-
-function abrirPerfil() {
-  renderPerfil();
-  profileBg.classList.add("aberto");
-}
-
-headerAvatar.addEventListener("click", abrirPerfil);
-
-document.getElementById("menuStaff").addEventListener("click", () => {
-  fecharSidebar();
-  setTimeout(abrirPerfil, 250);
-});
-
-document.getElementById("btnProfileClose").addEventListener("click", () => profileBg.classList.remove("aberto"));
-profileBg.addEventListener("click", (e) => { if (e.target === profileBg) profileBg.classList.remove("aberto"); });
-
-btnChangePhoto.addEventListener("click", () => fileInput.click());
-
-fileInput.addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const originalText = btnChangePhoto.innerHTML;
-  btnChangePhoto.innerHTML = `⏳ ${TRANSLATIONS[idiomaAtual].uploading}`;
-  btnChangePhoto.disabled = true;
-
-  const formData = new FormData();
-  formData.append("image", file);
-
-  try {
-    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-      method: "POST",
-      body: formData
+    Object.values(estoqueHistorico.itens).forEach(item => {
+      const li = document.createElement("li");
+      li.className = "estoque-item";
+      li.innerHTML = `<span>${item.nome}</span> <span class="qtd">${item.qtd}</span>`;
+      estoqueList.appendChild(li);
     });
-    const data = await res.json();
+  }
 
-    if (data.success) {
-      const url = data.data.url;
-      const staffName = localStorage.getItem("fabis_staff_name");
-      await set(ref(db, `perfis/${staffName}`), { foto: url });
-      mostrarToast(idiomaAtual === "pt" ? "Foto atualizada!" : "Photo updated!", "sucesso");
+  document.getElementById("menuStock").addEventListener("click", () => {
+    fecharSidebar();
+    setTimeout(() => { renderEstoque(); estoqueBg.classList.add("aberto"); }, 250);
+  });
+
+  document.getElementById("btnEstoqueClose").addEventListener("click", () => estoqueBg.classList.remove("aberto"));
+
+  document.getElementById("btnEstoqueLimpar").addEventListener("click", async () => {
+    try {
+      await set(estoqueHistoricoRef, null);
+      mostrarToast(idiomaAtual === "pt" ? "Histórico limpo!" : "History cleared!", "sucesso");
+      estoqueBg.classList.remove("aberto");
+    } catch (e) { console.error(e); mostrarToast("Error", "erro"); }
+  });
+
+  estoqueBg.addEventListener("click", (e) => { if (e.target === estoqueBg) estoqueBg.classList.remove("aberto"); });
+
+  /* ===== PERFIL ===== */
+  const profileBg = document.getElementById("profileBg");
+  const profileName = document.getElementById("profileName");
+  const profileImg = document.getElementById("profileImg");
+  const profileInitials = document.getElementById("profileInitials");
+  const fileInput = document.getElementById("fileInput");
+  const btnChangePhoto = document.getElementById("btnChangePhoto");
+
+  const headerAvatar = document.getElementById("headerAvatar");
+  const headerAvatarImg = document.getElementById("headerAvatarImg");
+  const headerAvatarInitials = document.getElementById("headerAvatarInitials");
+
+  function renderPerfil() {
+    const staffName = localStorage.getItem("fabis_staff_name") || "";
+    if (!staffName) return;
+
+    profileName.textContent = staffName;
+    const perfil = perfis[staffName];
+
+    if (perfil && perfil.foto) {
+      profileImg.src = perfil.foto;
+      profileImg.style.display = "block";
+      profileInitials.style.display = "none";
     } else {
-      mostrarToast("Error uploading image", "erro");
+      profileImg.style.display = "none";
+      profileInitials.style.display = "flex";
+      profileInitials.textContent = staffName.charAt(0).toUpperCase();
     }
-  } catch (err) {
-    console.error(err);
-    mostrarToast("Network error", "erro");
-  } finally {
-    btnChangePhoto.innerHTML = originalText;
-    btnChangePhoto.disabled = false;
-    fileInput.value = "";
   }
-});
 
-/* ===== MODAL CLEAR ALL ===== */
-const confirmBg = document.getElementById("confirmBg");
-const btnConfirmOk = document.getElementById("btnConfirmOk");
-const btnConfirmCancel = document.getElementById("btnConfirmCancel");
-const confirmCountEl = document.getElementById("confirmCount");
+  function renderHeaderAvatar() {
+    const staffName = localStorage.getItem("fabis_staff_name") || "";
+    if (!staffName) return;
 
-function abrirConfirm() {
-  const totalItens = Object.values(estado).reduce((a, b) => a + b, 0);
-  if (confirmCountEl) {
-    confirmCountEl.textContent = idiomaAtual === "pt"
-      ? `🛒 ${totalItens} ${totalItens === 1 ? "item" : "itens"}`
-      : `🛒 ${totalItens} ${totalItens === 1 ? "item" : "items"}`;
-  }
-  btnConfirmOk.disabled = totalItens === 0;
-  confirmBg.classList.add("aberto");
-}
-function fecharConfirm() { confirmBg.classList.remove("aberto"); }
-document.getElementById("btnLimpar").addEventListener("click", abrirConfirm);
-document.getElementById("menuClear").addEventListener("click", () => { fecharSidebar(); setTimeout(abrirConfirm, 250); });
-btnConfirmCancel.addEventListener("click", fecharConfirm);
-btnConfirmOk.addEventListener("click", async () => {
-  fecharConfirm(); estado = {}; await guardarNaCloud(); renderTabsOnly(); renderList();
-});
-confirmBg.addEventListener("click", (e) => { if (e.target === confirmBg) fecharConfirm(); });
+    const perfil = perfis[staffName];
 
-/* ===== MODAL LOGOUT ===== */
-const logoutBg = document.getElementById("logoutBg");
-document.getElementById("btnLogoutCancel").addEventListener("click", () => logoutBg.classList.remove("aberto"));
-document.getElementById("btnLogoutOk").addEventListener("click", () => {
-  sessionStorage.removeItem("fabis_session_active"); location.reload();
-});
-logoutBg.addEventListener("click", (e) => { if (e.target === logoutBg) logoutBg.classList.remove("aberto"); });
-
-/* ===== MODAL ABOUT ===== */
-const aboutBg = document.getElementById("aboutBg");
-function abrirAbout() { aboutBg.classList.add("aberto"); }
-function fecharAbout() { aboutBg.classList.remove("aberto"); }
-document.getElementById("btnAboutOk").addEventListener("click", fecharAbout);
-aboutBg.addEventListener("click", (e) => { if (e.target === aboutBg) fecharAbout(); });
-
-/* ===== SIDEBAR ===== */
-const sidebarBg = document.getElementById("sidebarBg");
-const sidebarEl = document.querySelector(".sidebar");
-
-function abrirSidebar() { sidebarBg.classList.add("aberto"); }
-function fecharSidebar() { sidebarBg.classList.remove("aberto"); }
-
-document.getElementById("menuBtn").addEventListener("click", abrirSidebar);
-document.getElementById("btnSidebarClose").addEventListener("click", fecharSidebar);
-sidebarBg.addEventListener("click", (e) => { if (e.target === sidebarBg) fecharSidebar(); });
-
-document.getElementById("menuSearch").addEventListener("click", () => { fecharSidebar(); setTimeout(() => document.getElementById("busca").focus(), 350); });
-document.getElementById("menuAbout").addEventListener("click", () => { fecharSidebar(); setTimeout(abrirAbout, 250); });
-document.getElementById("menuLogout").addEventListener("click", () => { fecharSidebar(); setTimeout(() => logoutBg.classList.add("aberto"), 250); });
-
-document.getElementById("btnLangEN").addEventListener("click", () => { aplicarIdioma("en"); render(); });
-document.getElementById("btnLangPT").addEventListener("click", () => { aplicarIdioma("pt"); render(); });
-
-/* ===== FECHAR MODAIS E ZOOM ===== */
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    if (aboutBg.classList.contains("aberto")) fecharAbout();
-    else if (sidebarBg.classList.contains("aberto")) fecharSidebar();
-    else if (confirmBg.classList.contains("aberto")) fecharConfirm();
-    else if (repeatBg.classList.contains("aberto")) repeatBg.classList.remove("aberto");
-    else if (logoutBg.classList.contains("aberto")) logoutBg.classList.remove("aberto");
-    else if (estoqueBg.classList.contains("aberto")) estoqueBg.classList.remove("aberto");
-    else if (profileBg.classList.contains("aberto")) profileBg.classList.remove("aberto");
-    else if (modalBg.classList.contains("aberto")) modalBg.classList.remove("aberto");
-  }
-});
-
-document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('gesturechange', e => e.preventDefault());
-document.addEventListener('gestureend', e => e.preventDefault());
-let lastTouchEnd = 0;
-document.addEventListener('touchend', (e) => {
-  const now = Date.now();
-  if (now - lastTouchEnd <= 300) e.preventDefault();
-  lastTouchEnd = now;
-}, { passive: false });
-
-/* ===== AUTO-CLEAR ===== */
-const AUTO_CLEAR_HOUR = 6;
-async function verificarAutoClear() {
-  const agora = new Date();
-  if (agora.getHours() < AUTO_CLEAR_HOUR) return;
-  const hojeLocal = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
-  try {
-    const snapshot = await get(child(ref(db), "meta/ultimo_auto_clear"));
-    if (snapshot.exists() && snapshot.val() === hojeLocal) return;
-    await set(ref(db, "meta/ultimo_auto_clear"), hojeLocal);
-    estado = {};
-    await set(pedidoRef, null);
-    renderTabsOnly(); renderList();
-  } catch (e) { console.error(e); }
-}
-verificarAutoClear();
-setInterval(verificarAutoClear, 60 * 1000);
-
-/* ===== LOGIN ===== */
-const loginScreen = document.getElementById("login-screen");
-const appPrincipal = document.getElementById("app-principal");
-const inputStaffName = document.getElementById("input-staff-name");
-const btnEnter = document.getElementById("btn-enter");
-const welcomeText = document.getElementById("welcome-text");
-
-function iniciarApp() {
-  const staffName = localStorage.getItem("fabis_staff_name");
-  const sessaoAtiva = sessionStorage.getItem("fabis_session_active");
-  if (sessaoAtiva === "true") {
-    loginScreen.style.display = "none"; appPrincipal.style.display = "flex";
-    setTimeout(() => { appPrincipal.classList.add("visivel"); }, 50);
-    if (staffName) {
-      const welcomeMsg = idiomaAtual === "pt" ? "Bem-vindo" : "Welcome";
-      welcomeText.textContent = `${welcomeMsg}, ${staffName}!`;
-      renderHeaderAvatar();
+    if (perfil && perfil.foto) {
+      headerAvatarImg.src = perfil.foto;
+      headerAvatarImg.style.display = "block";
+      headerAvatarInitials.style.display = "none";
+    } else {
+      headerAvatarImg.style.display = "none";
+      headerAvatarInitials.style.display = "block";
+      headerAvatarInitials.textContent = staffName.charAt(0).toUpperCase();
     }
-  } else {
-    loginScreen.style.display = "flex"; appPrincipal.style.display = "none";
-    if (staffName) inputStaffName.value = staffName;
-    setTimeout(() => inputStaffName.focus(), 100);
   }
-}
 
-btnEnter.addEventListener("click", () => {
-  const name = inputStaffName.value.trim();
-  if (name.length < 2) {
-    mostrarToast(TRANSLATIONS[idiomaAtual].nameRequired, "erro");
-    return;
+  function abrirPerfil() {
+    renderPerfil();
+    profileBg.classList.add("aberto");
   }
-  // Feedback visual
-  const originalText = btnEnter.textContent;
-  btnEnter.disabled = true;
-  btnEnter.textContent = "⏳";
-  localStorage.setItem("fabis_staff_name", name);
-  sessionStorage.setItem("fabis_session_active", "true");
-  setTimeout(() => {
-    btnEnter.disabled = false;
-    btnEnter.textContent = originalText;
-    iniciarApp();
-  }, 300);
-});
-inputStaffName.addEventListener("keypress", (e) => { if (e.key === "Enter") btnEnter.click(); });
 
-aplicarIdioma(idiomaAtual);
-render();
-iniciarApp();
-</script>
-</body>
-</html>
+  headerAvatar.addEventListener("click", abrirPerfil);
+
+  document.getElementById("menuStaff").addEventListener("click", () => {
+    fecharSidebar();
+    setTimeout(abrirPerfil, 250);
+  });
+
+  document.getElementById("btnProfileClose").addEventListener("click", () => profileBg.classList.remove("aberto"));
+  profileBg.addEventListener("click", (e) => { if (e.target === profileBg) profileBg.classList.remove("aberto"); });
+
+  btnChangePhoto.addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const originalText = btnChangePhoto.innerHTML;
+    btnChangePhoto.innerHTML = `⏳ ${TRANSLATIONS[idiomaAtual].uploading}`;
+    btnChangePhoto.disabled = true;
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        const url = data.data.url;
+        const staffName = localStorage.getItem("fabis_staff_name");
+        await set(ref(db, `perfis/${staffName}`), { foto: url });
+        mostrarToast(idiomaAtual === "pt" ? "Foto atualizada!" : "Photo updated!", "sucesso");
+      } else {
+        mostrarToast("Error uploading image", "erro");
+      }
+    } catch (err) {
+      console.error(err);
+      mostrarToast("Network error", "erro");
+    } finally {
+      btnChangePhoto.innerHTML = originalText;
+      btnChangePhoto.disabled = false;
+      fileInput.value = "";
+    }
+  });
+
+  /* ===== MODAL CLEAR ALL ===== */
+  const confirmBg = document.getElementById("confirmBg");
+  const btnConfirmOk = document.getElementById("btnConfirmOk");
+  const btnConfirmCancel = document.getElementById("btnConfirmCancel");
+  const confirmCountEl = document.getElementById("confirmCount");
+
+  function abrirConfirm() {
+    const totalItens = Object.values(estado).reduce((a, b) => a + b, 0);
+    if (confirmCountEl) {
+      confirmCountEl.textContent = idiomaAtual === "pt"
+        ? `🛒 ${totalItens} ${totalItens === 1 ? "item" : "itens"}`
+        : `🛒 ${totalItens} ${totalItens === 1 ? "item" : "items"}`;
+    }
+    btnConfirmOk.disabled = totalItens === 0;
+    confirmBg.classList.add("aberto");
+  }
+  function fecharConfirm() { confirmBg.classList.remove("aberto"); }
+  document.getElementById("btnLimpar").addEventListener("click", abrirConfirm);
+  document.getElementById("menuClear").addEventListener("click", () => { fecharSidebar(); setTimeout(abrirConfirm, 250); });
+  btnConfirmCancel.addEventListener("click", fecharConfirm);
+  btnConfirmOk.addEventListener("click", async () => {
+    fecharConfirm(); estado = {}; await guardarNaCloud(); renderTabsOnly(); renderList();
+  });
+  confirmBg.addEventListener("click", (e) => { if (e.target === confirmBg) fecharConfirm(); });
+
+  /* ===== MODAL LOGOUT ===== */
+  const logoutBg = document.getElementById("logoutBg");
+  document.getElementById("btnLogoutCancel").addEventListener("click", () => logoutBg.classList.remove("aberto"));
+  document.getElementById("btnLogoutOk").addEventListener("click", () => {
+    sessionStorage.removeItem("fabis_session_active"); location.reload();
+  });
+  logoutBg.addEventListener("click", (e) => { if (e.target === logoutBg) logoutBg.classList.remove("aberto"); });
+
+  /* ===== MODAL ABOUT ===== */
+  const aboutBg = document.getElementById("aboutBg");
+  function abrirAbout() { aboutBg.classList.add("aberto"); }
+  function fecharAbout() { aboutBg.classList.remove("aberto"); }
+  document.getElementById("btnAboutOk").addEventListener("click", fecharAbout);
+  aboutBg.addEventListener("click", (e) => { if (e.target === aboutBg) fecharAbout(); });
+
+  /* ===== SIDEBAR ===== */
+  const sidebarBg = document.getElementById("sidebarBg");
+  const sidebarEl = document.querySelector(".sidebar");
+
+  function abrirSidebar() { sidebarBg.classList.add("aberto"); }
+  function fecharSidebar() { sidebarBg.classList.remove("aberto"); }
+
+  document.getElementById("menuBtn").addEventListener("click", abrirSidebar);
+  document.getElementById("btnSidebarClose").addEventListener("click", fecharSidebar);
+  sidebarBg.addEventListener("click", (e) => { if (e.target === sidebarBg) fecharSidebar(); });
+
+  document.getElementById("menuSearch").addEventListener("click", () => { fecharSidebar(); setTimeout(() => document.getElementById("busca").focus(), 350); });
+  document.getElementById("menuAbout").addEventListener("click", () => { fecharSidebar(); setTimeout(abrirAbout, 250); });
+  document.getElementById("menuLogout").addEventListener("click", () => { fecharSidebar(); setTimeout(() => logoutBg.classList.add("aberto"), 250); });
+
+  document.getElementById("btnLangEN").addEventListener("click", () => { aplicarIdioma("en"); render(); });
+  document.getElementById("btnLangPT").addEventListener("click", () => { aplicarIdioma("pt"); render(); });
+
+  /* ===== FECHAR MODAIS E ZOOM ===== */
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (aboutBg.classList.contains("aberto")) fecharAbout();
+      else if (sidebarBg.classList.contains("aberto")) fecharSidebar();
+      else if (confirmBg.classList.contains("aberto")) fecharConfirm();
+      else if (repeatBg.classList.contains("aberto")) repeatBg.classList.remove("aberto");
+      else if (logoutBg.classList.contains("aberto")) logoutBg.classList.remove("aberto");
+      else if (estoqueBg.classList.contains("aberto")) estoqueBg.classList.remove("aberto");
+      else if (profileBg.classList.contains("aberto")) profileBg.classList.remove("aberto");
+      else if (modalBg.classList.contains("aberto")) modalBg.classList.remove("aberto");
+    }
+  });
+
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('gesturechange', e => e.preventDefault());
+  document.addEventListener('gestureend', e => e.preventDefault());
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  /* ===== AUTO-CLEAR ===== */
+  const AUTO_CLEAR_HOUR = 6;
+  async function verificarAutoClear() {
+    const agora = new Date();
+    if (agora.getHours() < AUTO_CLEAR_HOUR) return;
+    const hojeLocal = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+    try {
+      const snapshot = await get(child(ref(db), "meta/ultimo_auto_clear"));
+      if (snapshot.exists() && snapshot.val() === hojeLocal) return;
+      await set(ref(db, "meta/ultimo_auto_clear"), hojeLocal);
+      estado = {};
+      await set(pedidoRef, null);
+      renderTabsOnly(); renderList();
+    } catch (e) { console.error(e); }
+  }
+  verificarAutoClear();
+  setInterval(verificarAutoClear, 60 * 1000);
+
+  /* ===== LOGIN ===== */
+  const loginScreen = document.getElementById("login-screen");
+  const appPrincipal = document.getElementById("app-principal");
+  const inputStaffName = document.getElementById("input-staff-name");
+  const btnEnter = document.getElementById("btn-enter");
+  const welcomeText = document.getElementById("welcome-text");
+
+  function iniciarApp() {
+    const staffName = localStorage.getItem("fabis_staff_name");
+    const sessaoAtiva = sessionStorage.getItem("fabis_session_active");
+    if (sessaoAtiva === "true") {
+      loginScreen.style.display = "none"; appPrincipal.style.display = "flex";
+      setTimeout(() => { appPrincipal.classList.add("visivel"); }, 50);
+      if (staffName) {
+        const welcomeMsg = idiomaAtual === "pt" ? "Bem-vindo" : "Welcome";
+        welcomeText.textContent = `${welcomeMsg}, ${staffName}!`;
+        renderHeaderAvatar();
+      }
+    } else {
+      loginScreen.style.display = "flex"; appPrincipal.style.display = "none";
+      if (staffName) inputStaffName.value = staffName;
+      setTimeout(() => inputStaffName.focus(), 100);
+    }
+  }
+
+  btnEnter.addEventListener("click", () => {
+    const name = inputStaffName.value.trim();
+    if (name.length < 2) {
+      mostrarToast(TRANSLATIONS[idiomaAtual].nameRequired, "erro");
+      return;
+    }
+    // Feedback visual
+    const originalText = btnEnter.textContent;
+    btnEnter.disabled = true;
+    btnEnter.textContent = "⏳";
+    localStorage.setItem("fabis_staff_name", name);
+    sessionStorage.setItem("fabis_session_active", "true");
+    setTimeout(() => {
+      btnEnter.disabled = false;
+      btnEnter.textContent = originalText;
+      iniciarApp();
+    }, 300);
+  });
+  inputStaffName.addEventListener("keypress", (e) => { if (e.key === "Enter") btnEnter.click(); });
+
+  aplicarIdioma(idiomaAtual);
+  render();
+  iniciarApp();
+  </script>
+  </body>
+  </html>
