@@ -1118,6 +1118,13 @@
       background: #8f5632; box-shadow: none; font-size: .92rem;
     }
     footer button:disabled { opacity: .46; }
+    footer #btnVerPedido {
+      background: linear-gradient(135deg, #24a85a, #157a43); color: #fff;
+      border: 1px solid #126b3b; box-shadow: 0 4px 12px rgba(21,122,67,.24);
+    }
+    footer #btnVerPedido:hover:not(:disabled) {
+      background: linear-gradient(135deg, #2fba69, #18894d); box-shadow: 0 6px 16px rgba(21,122,67,.32);
+    }
     @media (min-width: 760px) {
       #app-principal > header { min-height: 82px; }
       .welcome-bar { padding-top: 20px; }
@@ -1200,6 +1207,83 @@
       .login-footer { margin-top: 13px; padding-top: 10px; }
       .login-version { bottom: calc(5px + env(safe-area-inset-bottom, 0px)); gap: 2px; }
     }
+
+    /* Order summary modal */
+    #modalBg { background: rgba(25,19,14,.68); backdrop-filter: blur(7px); }
+    #modalBg .modal {
+      max-width: 620px; border: 1px solid rgba(200,135,58,.65); border-radius: 22px;
+      background: #fbf8f2; box-shadow: 0 24px 70px rgba(24,16,10,.4);
+    }
+    #modalBg .modal > header {
+      min-height: 96px; padding: 18px 20px 16px;
+      background: radial-gradient(circle at 90% 15%, rgba(200,135,58,.22), transparent 34%),
+        linear-gradient(135deg, #211710, #51351f);
+      border-bottom: 2px solid var(--dourado);
+    }
+    #modalBg .modal > header .logo-fabis { display: none; }
+    #modalBg .modal > header::before {
+      content: "Fabi's Grill"; color: #fff8ed; font-size: 1.2rem; font-weight: 800;
+      letter-spacing: .3px; text-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    #modalBg .modal > header .subtitulo {
+      margin-top: 5px; color: #e6b96f; font-size: .68rem; letter-spacing: 2.4px;
+    }
+    #modalBg .modal .conteudo { padding: 18px 20px; background: #f7f3eb; }
+    #modalBg .modal pre {
+      min-height: 170px; padding: 17px 18px; border: 1px solid #e8dfd1;
+      border-radius: 14px; background: #fff; color: #30271f;
+      font-size: .92rem; line-height: 1.7; box-shadow: 0 3px 12px rgba(66,46,26,.05);
+    }
+    #modalBg .modal .acoes {
+      padding: 13px 20px; border-top: 1px solid #e9e0d3; background: #fbf8f2;
+    }
+    #modalBg .modal .acoes button {
+      min-width: 94px; padding: 11px 17px; border-radius: 10px;
+      font-size: .84rem; transition: transform .18s ease, box-shadow .18s ease;
+    }
+    #modalBg .modal .acoes button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(70,47,25,.13); }
+    #modalBg .modal .acoes .fechar {
+      background: #f0e9dd; color: #57432d; border: 1px solid #e1d5c3;
+    }
+    #modalBg .modal .acoes .copiar {
+      background: linear-gradient(135deg, #d69a4d, #a9692d); color: #fff;
+      box-shadow: 0 3px 8px rgba(139,90,43,.2);
+    }
+    #modalBg .supplier-section { padding: 15px 20px 20px; border-top: 1px solid #e9e0d3; background: #f7f3eb; }
+    #modalBg .supplier-label { margin-bottom: 13px; color: #72512f; font-size: .68rem; letter-spacing: 2px; }
+    #modalBg .supplier-label [data-icon] { display: inline-flex; color: #a56d31; }
+    #modalBg .supplier-buttons { gap: 10px; }
+    #modalBg .supplier-btn.whatsapp-btn {
+      min-height: 92px; padding: 12px 10px; gap: 7px; border: 1px solid #e1d4c1;
+      border-radius: 14px; background: linear-gradient(145deg, #fff, #f8f3e9);
+      color: #443421; font-size: .9rem; box-shadow: 0 3px 10px rgba(70,47,25,.06);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    #modalBg .supplier-btn.whatsapp-btn:hover {
+      transform: translateY(-2px); border-color: #c8873a; background: #fffaf1;
+      box-shadow: 0 7px 16px rgba(92,58,26,.12);
+    }
+    #modalBg .supplier-btn.whatsapp-btn:active { transform: translateY(0); }
+    #modalBg .supplier-mark {
+      width: 40px; height: 40px; background: #e7f6ec;
+      color: #276343; box-shadow: none; font-size: .92rem;
+    }
+    #modalBg .supplier-mark [data-icon] { display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; }
+    #modalBg .supplier-mark .ui-icon { width: 100%; height: 100%; color: #16834b; stroke-width: 1.9; }
+    #modalBg .modal button:focus-visible { outline: 3px solid #e6b96f; outline-offset: 3px; }
+    #repeatBg #btnRepeatOk {
+      background: linear-gradient(135deg, #24a85a, #157a43); color: #fff;
+      box-shadow: 0 4px 12px rgba(21,122,67,.22);
+    }
+    #repeatBg #btnRepeatOk:hover { background: linear-gradient(135deg, #2fba69, #18894d); box-shadow: 0 6px 16px rgba(21,122,67,.3); }
+    @media (max-width: 420px) {
+      #modalBg { padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+      #modalBg .modal > header { min-height: 82px; }
+      #modalBg .modal .conteudo { padding: 12px; }
+      #modalBg .modal pre { min-height: 130px; padding: 13px; font-size: .86rem; }
+      #modalBg .supplier-section { padding: 12px; }
+      #modalBg .supplier-btn.whatsapp-btn { min-height: 80px; }
+    }
   </style>
   </head>
   <body>
@@ -1281,10 +1365,10 @@
         <div class="supplier-section">
           <div class="supplier-label"><span data-icon="send" aria-hidden="true"></span><span data-i18n="sendTo">Send order to:</span></div>
           <div class="supplier-buttons">
-            <button class="supplier-btn whatsapp-btn" data-supplier="ercan"><span class="supplier-mark">E</span>Ercan</button>
-            <button class="supplier-btn whatsapp-btn" data-supplier="sysco"><span class="supplier-mark">S</span>Sysco</button>
-            <button class="supplier-btn whatsapp-btn" data-supplier="musgrave"><span class="supplier-mark">M</span>Musgrave</button>
-            <button class="supplier-btn whatsapp-btn" data-supplier="freshpoint"><span class="supplier-mark">F</span>Freshpoint</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="ercan"><span class="supplier-mark"><span data-icon="whatsapp" aria-hidden="true"></span></span>Ercan</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="sysco"><span class="supplier-mark"><span data-icon="whatsapp" aria-hidden="true"></span></span>Sysco</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="musgrave"><span class="supplier-mark"><span data-icon="whatsapp" aria-hidden="true"></span></span>Musgrave</button>
+            <button class="supplier-btn whatsapp-btn" data-supplier="freshpoint"><span class="supplier-mark"><span data-icon="whatsapp" aria-hidden="true"></span></span>Freshpoint</button>
           </div>
         </div>
       </div>
@@ -1511,6 +1595,7 @@
   const FORNECEDOR_DEFAULT = "ercan";
 
   const ICON_PATHS = {
+    whatsapp: '<path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-4.2a8.2 8.2 0 1 1 15-4.1Z"/><path d="M9 8.4c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.5c.1.2.1.4 0 .6l-.5.6c-.2.2-.2.4-.1.6.4.7 1 1.3 1.7 1.7.2.1.4.1.6-.1l.6-.5c.2-.1.4-.1.6 0l1.5.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.5.7-.5.2-1.6.3-3.1-.4-1.5-.7-2.8-2-3.5-3.5-.7-1.5-.6-2.6-.4-3.1Z"/>',
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/>',
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M8.5 13.8c1 .7 2.2 1.1 3.5 1.1s2.5-.4 3.5-1.1"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="7" cy="7" r=".65" fill="currentColor"/><circle cx="7" cy="12" r=".65" fill="currentColor"/><circle cx="7" cy="17" r=".65" fill="currentColor"/>',
