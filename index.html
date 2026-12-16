@@ -297,16 +297,32 @@
   /* Versão do app no canto */
   .login-version {
     position: absolute;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 2;
-    font-size: 0.65rem;
+    width: calc(100% - 32px);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center; font-size: 0.68rem; line-height: 1.35;
     font-weight: 700;
-    letter-spacing: 3px;
-    color: rgba(245, 240, 230, 0.4);
-    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: rgba(255, 248, 237, 0.82);
   }
+  .login-version strong { color: #fff; }
+  .login-version .instagram-link,
+  .about-content .footer-note .instagram-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 34px; padding: 0 11px; border-radius: 10px; color: #fff;
+    background: linear-gradient(45deg, #feda75 0%, #fa7e1e 28%, #d62976 56%, #962fbf 78%, #4f5bd5 100%);
+    box-shadow: 0 3px 8px rgba(150,47,191,.25); text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .login-version .instagram-link:hover,
+  .about-content .footer-note .instagram-link:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(150,47,191,.35); }
+  .instagram-link [data-icon] { display: flex; width: 21px; height: 21px; align-items: center; justify-content: center; }
+  .instagram-link .ui-icon { width: 100%; height: 100%; color: #fff; stroke-width: 1.9; }
+  .instagram-handle { font-size: .72rem; font-weight: 800; letter-spacing: .2px; }
+  .login-version .login-app-version { opacity: .76; font-size: .62rem; letter-spacing: 1.5px; text-transform: uppercase; }
 
   @keyframes loginPopIn {
     0% { transform: scale(.9) translateY(20px); opacity: 0; }
@@ -1120,6 +1136,70 @@
     @media (prefers-reduced-motion: reduce) {
       #login-screen::before, #login-screen::after, .login-box { animation: none !important; }
     }
+
+    /* Login refresh: warm brand header with a soft curved transition. */
+    #login-screen {
+      justify-content: center; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      background: var(--creme); isolation: isolate;
+    }
+    #login-screen::before {
+      inset: 0 0 auto; height: 58%; z-index: -1;
+      border-radius: 0 0 50% 50% / 0 0 12% 12%;
+      clip-path: ellipse(100% 100% at 50% 0%);
+      background: linear-gradient(145deg, #20150f 0%, #382315 48%, #684321 100%);
+      animation: none;
+    }
+    #login-screen::after {
+      z-index: -1; background:
+        radial-gradient(circle at 18% 24%, rgba(216,162,94,.22) 0 3px, transparent 4px),
+        radial-gradient(circle at 78% 36%, rgba(216,162,94,.16) 0 5px, transparent 6px),
+        radial-gradient(ellipse at 50% 18%, rgba(200,135,58,.2), transparent 56%);
+      animation: none;
+    }
+    .login-box {
+      width: min(100%, 410px); max-width: 410px; padding: 18px 28px 0;
+      border: 0; border-radius: 0; background: transparent;
+      box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+      overflow: visible; animation: loginPopIn .45s ease-out both;
+    }
+    .login-box::before, .login-box::after { display: none; }
+    .login-box .login-logo-wrap { margin-bottom: 10px; }
+    .login-box img { max-height: 70px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.24)); }
+    .login-box h2 { color: #fff8ed; font-size: 1.65rem; margin-bottom: 5px; }
+    .login-box .login-subtitle { color: #edc58e; margin-bottom: 27px; letter-spacing: 2.2px; }
+    .login-input-wrap { margin-bottom: 14px; }
+    .login-input-wrap .input-icon { left: 16px; right: auto; color: var(--marrom); opacity: .8; }
+    .login-box input {
+      min-height: 52px; padding: 14px 16px 14px 46px; border: 1px solid #e4d8c6;
+      border-radius: 12px; background: rgba(255,255,255,.94); color: var(--preto);
+      box-shadow: 0 4px 14px rgba(65,43,23,.07);
+    }
+    .login-box input::placeholder { color: #8d8174; }
+    .login-box input:focus { border-color: var(--dourado); background: #fff; box-shadow: 0 0 0 3px rgba(200,135,58,.16); }
+    .login-box button {
+      min-height: 52px; border-radius: 12px;
+      background: linear-gradient(135deg, #c8873a, #8b5a2b 62%, #5c3a1a);
+      color: #fff; box-shadow: 0 7px 18px rgba(92,58,26,.24);
+    }
+    .login-box button:hover { box-shadow: 0 9px 22px rgba(92,58,26,.3); }
+    .login-footer {
+      margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(92,58,26,.14);
+      color: #8a7d68; letter-spacing: 1.2px;
+    }
+    .login-footer strong { color: var(--marrom-escuro); }
+    .login-version { color: #776754; }
+    .login-version strong { color: #49301c; }
+    .login-version .login-app-version { color: #776754; }
+    @media (max-height: 700px) {
+      #login-screen { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+      #login-screen::before { height: 53%; }
+      .login-box { padding-top: 8px; }
+      .login-box .login-logo-wrap { margin-bottom: 6px; }
+      .login-box img { max-height: 52px; }
+      .login-box .login-subtitle { margin-bottom: 17px; }
+      .login-footer { margin-top: 13px; padding-top: 10px; }
+      .login-version { bottom: calc(5px + env(safe-area-inset-bottom, 0px)); gap: 2px; }
+    }
   </style>
   </head>
   <body>
@@ -1148,7 +1228,11 @@
         <strong>Temple Bar</strong> · Dublin
       </div>
     </div>
-    <div class="login-version">Fabi's Grill · V3.0</div>
+    <div class="login-version">
+      <div><span data-i18n="developedBy">Developed by</span> <strong>EOTECH</strong> · <span data-i18n="rightsReserved">All rights reserved</span></div>
+      <a class="instagram-link" href="https://www.instagram.com/eotech22/" target="_blank" rel="noopener noreferrer" aria-label="Instagram EOTECH (@eotech22)"><span data-icon="instagram" aria-hidden="true"></span><span class="instagram-handle">@eotech22</span></a>
+      <div class="login-app-version">Fabi's Grill · V3.0</div>
+    </div>
   </div>
 
   <div id="app-principal">
@@ -1317,7 +1401,7 @@
             </div>
 
             <div class="dev-name">
-              <div class="dev-label">Developed by</div>
+              <div class="dev-label" data-i18n="developedBy">Developed by</div>
               <div class="dev-value">EOTECH <small>Eduardo Oliveira</small></div>
             </div>
 
@@ -1326,8 +1410,8 @@
             </div>
 
             <div class="footer-note">
-              © 2026 Fabi's Grill · All rights reserved<br>
-              Made in Dublin
+              © 2026 EOTECH · <span data-i18n="rightsReserved">All rights reserved</span><br>
+              <a class="instagram-link" href="https://www.instagram.com/eotech22/" target="_blank" rel="noopener noreferrer" aria-label="Instagram EOTECH (@eotech22)"><span data-icon="instagram" aria-hidden="true"></span><span class="instagram-handle">@eotech22</span></a>
             </div>
           </div>
         </div>
@@ -1427,6 +1511,7 @@
   const FORNECEDOR_DEFAULT = "ercan";
 
   const ICON_PATHS = {
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/>',
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M8.5 13.8c1 .7 2.2 1.1 3.5 1.1s2.5-.4 3.5-1.1"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="7" cy="7" r=".65" fill="currentColor"/><circle cx="7" cy="12" r=".65" fill="currentColor"/><circle cx="7" cy="17" r=".65" fill="currentColor"/>',
     close: '<path d="m18 6-12 12M6 6l12 12"/>',
@@ -1479,7 +1564,7 @@
       orderCopied: "Order copied!", logoutTitle: "Log out?",
       logoutDesc: "Are you sure you want to log out?", stockTitle: "Stock / Estoque", markReceived: "Mark as Received",
       noStockHistory: "No recent order history.", lastOrderBy: "Order sent by", at: "at",
-      changePhoto: "Change Photo", uploading: "Uploading..."
+      changePhoto: "Change Photo", uploading: "Uploading...", developedBy: "Developed by", rightsReserved: "All rights reserved"
     },
     pt: {
       synced: "Sincronizado", searchPlaceholder: "Buscar item...", clearAll: "Limpar tudo", itemsSelected: "itens selecionados",
@@ -1492,7 +1577,7 @@
       orderCopied: "Pedido copiado!", logoutTitle: "Sair?",
       logoutDesc: "Tem certeza de que deseja sair?", stockTitle: "Estoque", markReceived: "Marcar como Recebido",
       noStockHistory: "Nenhum histórico recente.", lastOrderBy: "Pedido enviado por", at: "às",
-      changePhoto: "Alterar Foto", uploading: "Enviando..."
+      changePhoto: "Alterar Foto", uploading: "Enviando...", developedBy: "Desenvolvido por", rightsReserved: "Todos os direitos reservados"
     }
   };
 
