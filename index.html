@@ -1153,6 +1153,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #login-screen::before, #login-screen::after, .login-box { animation: none !important; }
+      .login-box .login-logo-wrap img { animation: none !important; }
     }
 
     /* Login refresh: warm brand header with a soft curved transition. */
@@ -1183,6 +1184,11 @@
     .login-box::before, .login-box::after { display: none; }
     .login-box .login-logo-wrap { margin-bottom: 10px; }
     .login-box img { max-height: 70px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.24)); }
+    .login-box .login-logo-wrap img { animation: loginBrandFloat 3.2s ease-in-out infinite; transform-origin: center; }
+    @keyframes loginBrandFloat {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 3px 8px rgba(0,0,0,.24)); }
+      50% { transform: translateY(-4px) scale(1.035); filter: drop-shadow(0 7px 12px rgba(200,135,58,.38)); }
+    }
     .login-box h2 { color: #fff8ed; font-size: 1.65rem; margin-bottom: 5px; }
     .login-box .login-subtitle { color: #edc58e; margin-bottom: 27px; letter-spacing: 2.2px; }
     .login-input-wrap { margin-bottom: 14px; }
