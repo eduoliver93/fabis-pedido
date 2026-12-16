@@ -1650,7 +1650,8 @@
 
   const TRANSLATIONS = {
     en: {
-      synced: "Synced", searchPlaceholder: "Search item...", clearAll: "Clear all", itemsSelected: "items selected",
+      synced: "Synced", saving: "Saving...", offline: "Offline", added: "Added", removed: "Removed", updated: "Updated",
+      searchPlaceholder: "Search item...", clearAll: "Clear all", itemsSelected: "items selected",
       viewOrder: "View order", orderSummary: "Order Summary", close: "Close", copy: "Copy", sendTo: "Send to:",
       confirmAction: "Confirm", clearTitle: "Clear all items?", clearDesc: "Remove all selected items.",
       cancel: "Cancel", menu: "Menu", searchItems: "Search Items", stock: "Stock", stockDesc: "Last order status",
@@ -1663,7 +1664,8 @@
       changePhoto: "Change Photo", uploading: "Uploading...", developedBy: "Developed by", rightsReserved: "All rights reserved"
     },
     pt: {
-      synced: "Sincronizado", searchPlaceholder: "Buscar item...", clearAll: "Limpar tudo", itemsSelected: "itens selecionados",
+      synced: "Sincronizado", saving: "Salvando...", offline: "Offline", added: "Adicionado", removed: "Removido", updated: "Atualizado",
+      searchPlaceholder: "Buscar item...", clearAll: "Limpar tudo", itemsSelected: "itens selecionados",
       viewOrder: "Ver pedido", orderSummary: "Resumo do Pedido", close: "Fechar", copy: "Copiar", sendTo: "Enviar para:",
       confirmAction: "Confirmar", clearTitle: "Limpar todos os itens?", clearDesc: "Remover todos os itens selecionados.",
       cancel: "Cancelar", menu: "Menu", searchItems: "Buscar Itens", stock: "Estoque", stockDesc: "Último pedido",
@@ -1828,17 +1830,15 @@
     renderTabsOnly();
     renderList();
     if (primeiraCarga) primeiraCarga = false;
-    else mostrarStatus("synced", "online");
   });
 
-  async function guardarNaCloud() {
-    mostrarStatus("synced", "saving");
+  async function guardarNaCloud(statusFinal = "updated") {
     try {
       await set(pedidoRef, estado);
-      mostrarStatus("synced", "online");
+      mostrarStatus(statusFinal, "online");
     } catch (e) {
       console.error("Error saving:", e);
-      mostrarStatus("synced", "offline");
+      mostrarStatus("offline", "offline");
     }
   }
 
@@ -1983,9 +1983,11 @@
     input.type = "number"; input.min = "0"; input.value = qtd;
     input.onclick = (e) => e.stopPropagation();
     input.onchange = (e) => {
+      const quantidadeAnterior = estado[item.id] || 0;
       const v = Math.max(0, parseInt(e.target.value) || 0);
       if (v > 0) estado[item.id] = v; else delete estado[item.id];
-      guardarNaCloud(); renderTabsOnly(); renderList();
+      const status = quantidadeAnterior === 0 && v > 0 ? "added" : quantidadeAnterior > 0 && v === 0 ? "removed" : "updated";
+      guardarNaCloud(status); renderTabsOnly(); renderList();
     };
     const btnMais = document.createElement("button");
     btnMais.innerHTML = iconSvg("plus");
@@ -1998,16 +2000,18 @@
   }
 
   function toggleItem(id) {
-    if (estado[id] && estado[id] > 0) delete estado[id];
+    const removing = Boolean(estado[id] && estado[id] > 0);
+    if (removing) delete estado[id];
     else estado[id] = 1;
-    guardarNaCloud(); renderTabsOnly(); renderList();
+    guardarNaCloud(removing ? "removed" : "added"); renderTabsOnly(); renderList();
   }
 
   function alterarQtd(id, delta) {
     const atual = estado[id] || 0;
     const novo = Math.max(0, atual + delta);
     if (novo > 0) estado[id] = novo; else delete estado[id];
-    guardarNaCloud(); renderTabsOnly(); renderList();
+    const status = atual === 0 && novo > 0 ? "added" : atual > 0 && novo === 0 ? "removed" : "updated";
+    guardarNaCloud(status); renderTabsOnly(); renderList();
   }
 
   function gerarTextoPedidoFornecedor(fornecedorKey) {
@@ -2309,7 +2313,8 @@
   document.getElementById("menuClear").addEventListener("click", () => { fecharSidebar(); setTimeout(abrirConfirm, 250); });
   btnConfirmCancel.addEventListener("click", fecharConfirm);
   btnConfirmOk.addEventListener("click", async () => {
-    fecharConfirm(); estado = {}; await guardarNaCloud(); renderTabsOnly(); renderList();
+    const tinhaItens = Object.values(estado).some(qtd => qtd > 0);
+    fecharConfirm(); estado = {}; await guardarNaCloud(tinhaItens ? "removed" : "updated"); renderTabsOnly(); renderList();
   });
   confirmBg.addEventListener("click", (e) => { if (e.target === confirmBg) fecharConfirm(); });
 
