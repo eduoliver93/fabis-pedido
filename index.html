@@ -823,6 +823,65 @@
     .confirm-box.about-modal .icon-warn { display: none; }
     .confirm-box.about-modal .top { padding: 20px; }
 
+    /* ESCALA DE TRABALHO */
+    #scheduleBg .modal { max-width: 500px; border-radius: 22px; border-width: 2px; }
+    #scheduleBg .modal header { min-height: 106px; padding-bottom: 14px; }
+    #scheduleBg .modal header .logo-fabis { max-height: 52px; margin-bottom: 1px; }
+    #scheduleBg .modal .conteudo { padding: 20px; background: linear-gradient(180deg, #f8f3e9 0%, #f2ebdd 100%); }
+    #scheduleBg .modal .acoes { padding: 12px 18px; background: #f7f1e7; }
+    #scheduleBg .modal .acoes .fechar { min-height: 44px; border-radius: 12px; background: #e9dfcf; color: #63431f; font-size: .9rem; font-weight: 800; transition: background .18s, transform .18s; }
+    #scheduleBg .modal .acoes .fechar:hover { background: #dfcfb7; transform: translateY(-1px); }
+    .schedule-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin: 0 0 18px; padding: 16px; border: 1px solid rgba(200,135,58,.17); border-radius: 17px; background: rgba(255,255,255,.7); box-shadow: 0 7px 18px rgba(58,39,19,.06); }
+    .schedule-form label { display: flex; flex-direction: column; gap: 7px; font-size: .75rem; font-weight: 800; letter-spacing: .25px; color: #70502d; }
+    .schedule-form input, .schedule-form select { width: 100%; min-width: 0; min-height: 46px; padding: 11px 13px; border: 1.5px solid #e3d6c2; border-radius: 12px; background: #fff; font: inherit; font-size: .88rem; font-weight: 650; color: var(--preto); box-shadow: 0 2px 5px rgba(58,39,19,.04); outline: none; transition: border-color .18s, box-shadow .18s, background .18s; }
+    .schedule-form select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, #8b7357 50%), linear-gradient(135deg, #8b7357 50%, transparent 50%); background-position: calc(100% - 17px) 20px, calc(100% - 12px) 20px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+    .schedule-form input:focus, .schedule-form select:focus, .schedule-picker-trigger:focus-visible { border-color: var(--dourado); box-shadow: 0 0 0 3px rgba(200,135,58,.15); }
+    .schedule-form .schedule-name { grid-column: 1 / -1; }
+    .schedule-picker { position: relative; }
+    .schedule-form .schedule-picker-value { position: absolute; width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .schedule-picker-trigger { width: 100%; min-height: 46px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 13px; border: 1.5px solid #e3d6c2; border-radius: 12px; background: #fff; color: var(--preto); font: inherit; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer; box-shadow: 0 2px 5px rgba(58,39,19,.04); transition: border-color .18s, box-shadow .18s, background .18s; }
+    .schedule-picker-trigger::after { content: ''; width: 8px; height: 8px; border-right: 2px solid #766b5c; border-bottom: 2px solid #766b5c; transform: rotate(45deg) translateY(-2px); flex: 0 0 auto; }
+    .schedule-picker-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; display: none; max-height: 230px; overflow-y: auto; padding: 5px; border: 1px solid #e6d9c6; border-radius: 13px; background: #fffdf9; box-shadow: 0 12px 30px rgba(43,31,18,.2); }
+    .schedule-picker.aberto .schedule-picker-menu { display: grid; gap: 2px; }
+    .schedule-picker.aberto .schedule-picker-trigger { border-color: var(--dourado); box-shadow: 0 0 0 3px rgba(200,135,58,.12); }
+    .schedule-time-picker .schedule-picker-menu { max-height: 190px; }
+    .schedule-time-picker::after { content: ''; position: absolute; right: 15px; top: 18px; width: 8px; height: 8px; border-right: 2px solid #766b5c; border-bottom: 2px solid #766b5c; transform: rotate(45deg); pointer-events: none; }
+    .schedule-time-picker .schedule-time-input { display: block; padding-right: 34px; font-variant-numeric: tabular-nums; }
+    .schedule-time-input[aria-invalid="true"] { border-color: var(--vermelho); background: #fff8f7; }
+    .schedule-time-picker .schedule-picker-option { min-height: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+    .schedule-picker-option { width: 100%; min-height: 40px; padding: 9px 11px; border: 0; border-radius: 8px; background: transparent; color: #352b20; text-align: left; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+    .schedule-picker-option:hover, .schedule-picker-option[aria-selected="true"] { background: #f7ead7; color: #704316; }
+    .schedule-picker-menu::-webkit-scrollbar { width: 6px; }
+    .schedule-picker-menu::-webkit-scrollbar-thumb { background: #d7c3a5; border-radius: 999px; }
+    .schedule-form button[type="submit"] { grid-column: 1 / -1; min-height: 48px; padding: 11px 16px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #d69a4c, #925b27); color: #fff; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; box-shadow: 0 5px 12px rgba(139,90,43,.2); transition: transform .18s, box-shadow .18s, filter .18s; }
+    .schedule-form button[type="submit"]:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(139,90,43,.26); filter: saturate(1.08); }
+    .schedule-grid-caption { margin: 0 0 9px; color: #79664a; font-size: .7rem; font-weight: 850; letter-spacing: 1.3px; text-transform: uppercase; }
+    .schedule-list { display: grid; gap: 9px; }
+    .schedule-day-card { min-width: 0; padding: 10px; border: 1px solid #e8ddcb; border-radius: 14px; background: linear-gradient(160deg, #fff, #fcf8f0); box-shadow: 0 3px 8px rgba(58,39,19,.045); }
+    .schedule-day-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 27px; padding: 0 1px 7px; border-bottom: 1px solid #eee4d5; color: #695032; font-size: .76rem; font-weight: 850; }
+    .schedule-day-count, .schedule-area-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #f2e7d6; color: #805a2e; font-size: .63rem; }
+    .schedule-day-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 8px; }
+    .schedule-sector-group { min-width: 0; padding: 7px; border: 1px solid #eee6d9; border-radius: 10px; background: rgba(248,245,239,.75); }
+    .schedule-sector-group.floor { border-color: #dce7f3; background: #f6f9fd; }
+    .schedule-sector-title { display: flex; align-items: center; gap: 5px; margin: 0 0 6px; color: #77552d; font-size: .67rem; font-weight: 850; }
+    .schedule-sector-group.floor .schedule-sector-title { color: #365f86; }
+    .schedule-sector-title::before { content: ''; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #c8873a; }
+    .schedule-sector-group.floor .schedule-sector-title::before { background: #5b91c5; }
+    .schedule-sector-shifts { display: grid; align-content: start; gap: 5px; }
+    .schedule-off { display: grid; place-items: center; min-height: 42px; border: 1px dashed #d7d4cb; border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(102,143,208,.10) 0 3px, transparent 3px 7px); color: #8d8a80; font-size: .62rem; font-weight: 700; }
+    .schedule-shift { min-width: 0; position: relative; padding: 7px 6px 6px; border: 1px solid #e6d5b9; border-radius: 8px; background: #fff8e9; }
+    .schedule-shift.floor { border-color: #c9d9eb; background: #f1f7ff; }
+    .schedule-shift.unassigned { border-color: #d7d4cb; background: #f5f4f0; }
+    .schedule-shift strong { display: block; padding-right: 13px; overflow-wrap: anywhere; color: #46341e; font-size: .68rem; line-height: 1.25; }
+    .schedule-shift .schedule-time { display: inline-flex; max-width: 100%; margin-top: 5px; padding: 3px 5px; border-radius: 5px; background: #e9f2ff; color: #365b86; font-size: .59rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .schedule-shift .schedule-time.closing { background: #fff0e8; color: #a44c22; }
+    .schedule-shift button { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #a06d5d; font-size: .9rem; font-weight: 800; cursor: pointer; }
+    .schedule-shift button:hover { background: #ffe0db; color: #b84d38; }
+    .schedule-unassigned { margin-top: 12px; padding: 10px; border: 1px dashed #c9c3b9; border-radius: 13px; background: #f4f2ee; }
+    .schedule-unassigned[hidden] { display: none; }
+    .schedule-unassigned-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: #70685c; font-size: .7rem; font-weight: 850; text-transform: uppercase; letter-spacing: .8px; }
+    .schedule-unassigned-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 380px) { #scheduleBg .modal .conteudo { padding: 14px; } .schedule-form { gap: 10px; padding: 12px; } .schedule-day-columns { gap: 5px; } .schedule-sector-group { padding: 6px; } }
     /* SIDEBAR */
     .sidebar-bg {
       position: fixed; inset: 0; background: rgba(26,26,26,.6);
@@ -1313,7 +1372,7 @@
   <div id="login-screen">
     <div class="login-box">
       <div class="login-logo-wrap">
-        <img src="logo-fabis.png" alt="Fabi's Grill">
+        <img src="../logo-fabis.png" alt="Fabi's Grill">
       </div>
       <h2>Fabi<span style="color:var(--dourado)">'</span>s Grill</h2>
       <div class="login-subtitle">Staff Access</div>
@@ -1343,7 +1402,7 @@
       <button class="menu-btn" id="menuBtn" aria-label="Open menu">
         <span class="menu-icon" data-icon="menu" aria-hidden="true"></span>
       </button>
-      <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+      <img src="../logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
 
       <div class="header-avatar" id="headerAvatar" title="View Profile">
         <img id="headerAvatarImg" src="">
@@ -1371,7 +1430,7 @@
     <div class="modal-bg" id="modalBg">
       <div class="modal">
         <header>
-          <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <img src="../logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
           <p class="subtitulo" data-i18n="orderSummary">Order Summary</p>
         </header>
         <div class="conteudo"><pre id="textoPedido"></pre></div>
@@ -1395,7 +1454,7 @@
     <div class="modal-bg" id="estoqueBg">
       <div class="modal">
         <header>
-          <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <img src="../logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
           <p class="subtitulo com-icone"><span data-icon="box" aria-hidden="true"></span><span data-i18n="stockTitle">Stock / Estoque</span></p>
         </header>
         <div class="conteudo">
@@ -1409,11 +1468,40 @@
       </div>
     </div>
 
+    <!-- MODAL ESCALA DE TRABALHO -->
+    <div class="modal-bg" id="scheduleBg">
+      <div class="modal">
+        <header>
+          <img src="../logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <p class="subtitulo com-icone"><span data-icon="calendar" aria-hidden="true"></span><span data-i18n="workSchedule">Work Schedule</span></p>
+        </header>
+        <div class="conteudo">
+          <form class="schedule-form" id="scheduleForm">
+            <label class="schedule-name"><span data-i18n="collaborator">Collaborator</span><span class="schedule-picker" id="schedulePicker"><input class="schedule-picker-value" id="scheduleName" type="text" required readonly><button class="schedule-picker-trigger" id="schedulePickerTrigger" type="button" aria-haspopup="listbox" aria-expanded="false"></button><span class="schedule-picker-menu" id="schedulePickerMenu" role="listbox"></span></span></label>
+            <label><span data-i18n="day">Day</span><span class="schedule-picker" id="scheduleDayPicker"><input class="schedule-picker-value" id="scheduleDay" type="text" value="monday" required readonly><button class="schedule-picker-trigger" id="scheduleDayTrigger" type="button" aria-haspopup="listbox" aria-expanded="false"></button><span class="schedule-picker-menu" id="scheduleDayMenu" role="listbox"></span></span></label>
+            <label><span data-i18n="department">Sector</span><span class="schedule-picker" id="scheduleAreaPicker"><input class="schedule-picker-value" id="scheduleArea" type="text" value="kitchen" required readonly><button class="schedule-picker-trigger" id="scheduleAreaTrigger" type="button" aria-haspopup="listbox" aria-expanded="false"></button><span class="schedule-picker-menu" id="scheduleAreaMenu" role="listbox"></span></span></label>
+            <label><span data-i18n="startTime">Start time</span><span class="schedule-picker schedule-time-picker" id="scheduleStartPicker"><input class="schedule-picker-value" id="scheduleStart" type="text" value="09:00" required readonly><input class="schedule-picker-trigger schedule-time-input" id="scheduleStartTrigger" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="09:00" aria-label="Start time"><span class="schedule-picker-menu" id="scheduleStartMenu" role="listbox"></span></span></label>
+            <label><span data-i18n="endTime">End time</span><span class="schedule-picker schedule-time-picker" id="scheduleEndPicker"><input class="schedule-picker-value" id="scheduleEnd" type="text" value="17:00" required readonly><input class="schedule-picker-trigger schedule-time-input" id="scheduleEndTrigger" type="text" inputmode="numeric" maxlength="10" autocomplete="off" value="17:00" aria-label="End time"><span class="schedule-picker-menu" id="scheduleEndMenu" role="listbox"></span></span></label>
+            <button type="submit" data-i18n="addShift">Add shift</button>
+          </form>
+          <p class="schedule-grid-caption" data-i18n="weeklyView">Weekly overview</p>
+          <div class="schedule-list" id="scheduleList"></div>
+          <section class="schedule-unassigned" id="scheduleUnassigned" hidden>
+            <div class="schedule-unassigned-title"><span data-i18n="unassigned">Unassigned</span><span class="schedule-area-count" id="unassignedShiftCount">0</span></div>
+            <div class="schedule-unassigned-list" id="scheduleUnassignedList"></div>
+          </section>
+        </div>
+        <div class="acoes">
+          <button class="fechar" id="btnScheduleClose" data-i18n="close" style="flex: 1;">Close</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL PERFIL -->
     <div class="modal-bg" id="profileBg">
       <div class="modal">
         <header>
-          <img src="logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
+          <img src="../logo-fabis.png" alt="Fabi's Grill" class="logo-fabis">
           <p class="subtitulo" data-i18n="staffProfile">Staff Profile</p>
         </header>
         <div class="conteudo">
@@ -1439,7 +1527,7 @@
     <!-- MODAL CLEAR ALL -->
     <div class="confirm-bg" id="confirmBg">
       <div class="confirm-box">
-        <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="confirmAction">Confirm</div></div>
+        <div class="top"><img src="../logo-fabis.png"><div class="sub" data-i18n="confirmAction">Confirm</div></div>
         <div class="body">
           <div class="icon-warn" data-icon="warning" aria-hidden="true"></div>
           <h2 data-i18n="clearTitle">Clear all items?</h2>
@@ -1456,7 +1544,7 @@
     <!-- MODAL REPEAT -->
     <div class="confirm-bg" id="repeatBg">
       <div class="confirm-box repeat-modal">
-        <div class="top"><img src="logo-fabis.png"><div class="sub" data-i18n="attention">Attention</div></div>
+        <div class="top"><img src="../logo-fabis.png"><div class="sub" data-i18n="attention">Attention</div></div>
         <div class="body">
           <div class="icon-warn" data-icon="list" aria-hidden="true"></div>
           <h2 data-i18n="repeatTitle">Repeat Items?</h2>
@@ -1488,7 +1576,7 @@
     <div class="confirm-bg" id="aboutBg">
       <div class="confirm-box about-modal">
         <div class="top">
-          <img src="logo-fabis.png" alt="Fabi's Grill">
+          <img src="../logo-fabis.png" alt="Fabi's Grill">
           <div class="sub" data-i18n="about">About</div>
         </div>
         <div class="body">
@@ -1528,7 +1616,7 @@
       <aside class="sidebar">
         <div class="sidebar-header">
           <button class="fechar" id="btnSidebarClose" aria-label="Close menu"><span data-icon="close" aria-hidden="true"></span></button>
-          <img src="logo-fabis.png" alt="Fabi's Grill">
+          <img src="../logo-fabis.png" alt="Fabi's Grill">
           <div class="sub" data-i18n="menu">Menu</div>
         </div>
         <div class="sidebar-body">
@@ -1545,6 +1633,11 @@
           <button class="sidebar-item" id="menuStaff">
             <div class="icone" aria-hidden="true"><span data-icon="user"></span></div>
             <div class="texto"><div class="titulo" data-i18n="staffProfile">Staff Profile</div><div class="desc" data-i18n="viewProfile">View / Edit Profile</div></div>
+          </button>
+
+          <button class="sidebar-item" id="menuSchedule">
+            <div class="icone" aria-hidden="true"><span data-icon="calendar"></span></div>
+            <div class="texto"><div class="titulo" data-i18n="workSchedule">Work Schedule</div><div class="desc" data-i18n="workScheduleDesc">Weekly team shifts</div></div>
           </button>
 
           <div class="sidebar-divider"></div>
@@ -1602,6 +1695,7 @@
   const ultimoPedidoRef = ref(db, "ultimo_pedido");
   const estoqueHistoricoRef = ref(db, "estoque_historico");
   const perfisRef = ref(db, "perfis");
+  const escalaRef = ref(db, "escala_trabalho");
 
   const FORNECEDORES = {
     ercan: { nome: "Ercan", saudacao: "Hello Ercan, could you send it to Fabis Grill temple bar, " },
@@ -1615,6 +1709,7 @@
     whatsapp: '<path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-4.2a8.2 8.2 0 1 1 15-4.1Z"/><path d="M9 8.4c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.5c.1.2.1.4 0 .6l-.5.6c-.2.2-.2.4-.1.6.4.7 1 1.3 1.7 1.7.2.1.4.1.6-.1l.6-.5c.2-.1.4-.1.6 0l1.5.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.5.7-.5.2-1.6.3-3.1-.4-1.5-.7-2.8-2-3.5-3.5-.7-1.5-.6-2.6-.4-3.1Z"/>',
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/>',
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M8.5 13.8c1 .7 2.2 1.1 3.5 1.1s2.5-.4 3.5-1.1"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="7" cy="7" r=".65" fill="currentColor"/><circle cx="7" cy="12" r=".65" fill="currentColor"/><circle cx="7" cy="17" r=".65" fill="currentColor"/>',
     close: '<path d="m18 6-12 12M6 6l12 12"/>',
     search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/><path d="M8.5 10.8h4.6"/>',
@@ -1661,7 +1756,7 @@
       viewOrder: "View order", orderSummary: "Order Summary", close: "Close", copy: "Copy", sendTo: "Send to:",
       confirmAction: "Confirm", clearTitle: "Clear all items?", clearDesc: "Remove all selected items.",
       cancel: "Cancel", menu: "Menu", searchItems: "Search Items", stock: "Stock", stockDesc: "Last order status",
-      staffProfile: "Staff Profile", viewProfile: "View / Edit Profile", comingSoon: "Coming soon", about: "About", logout: "Logout",
+      staffProfile: "Staff Profile", viewProfile: "View / Edit Profile", workSchedule: "Work Schedule", workScheduleDesc: "Weekly team shifts", collaborator: "Collaborator", day: "Day", department: "Sector", kitchen: "Kitchen", floor: "Floor", unassigned: "Unassigned", startTime: "Start time", endTime: "End time", closingTime: "Closing", weeklyView: "Weekly overview", noShiftDay: "No shift", addShift: "Add shift", noShifts: "No shifts added yet.", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], deleteShift: "Remove shift", comingSoon: "Coming soon", about: "About", logout: "Logout",
       welcome: "Welcome", enterName: "Enter your name", attention: "Attention", repeatTitle: "Repeat Items?",
       repeatDesc: "Items already ordered in the last order:", review: "Review", confirmSend: "Yes, Send",
       orderCopied: "Order copied!", logoutTitle: "Log out?",
@@ -1675,7 +1770,7 @@
       viewOrder: "Ver pedido", orderSummary: "Resumo do Pedido", close: "Fechar", copy: "Copiar", sendTo: "Enviar para:",
       confirmAction: "Confirmar", clearTitle: "Limpar todos os itens?", clearDesc: "Remover todos os itens selecionados.",
       cancel: "Cancelar", menu: "Menu", searchItems: "Buscar Itens", stock: "Estoque", stockDesc: "Último pedido",
-      staffProfile: "Perfil do Staff", viewProfile: "Ver / Editar Perfil", comingSoon: "Em breve", about: "Sobre", logout: "Sair",
+      staffProfile: "Perfil do Staff", viewProfile: "Ver / Editar Perfil", workSchedule: "Escala de Trabalho", workScheduleDesc: "Turnos semanais da equipe", collaborator: "Colaborador", day: "Dia", department: "Setor", kitchen: "Cozinha", floor: "Floor", unassigned: "Sem setor", startTime: "In\u00edcio", endTime: "Fim", closingTime: "Fechamento", weeklyView: "Vis\u00e3o semanal", noShiftDay: "Sem turno", addShift: "Adicionar turno", noShifts: "Nenhum turno cadastrado ainda.", days: ["Segunda-feira", "Ter\u00e7a-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "S\u00e1bado", "Domingo"], deleteShift: "Remover turno", comingSoon: "Em breve", about: "Sobre", logout: "Sair",
       welcome: "Bem-vindo", enterName: "Digite seu nome", attention: "Atenção", repeatTitle: "Itens Repetidos?",
       repeatDesc: "Itens já pedidos no último pedido:", review: "Revisar", confirmSend: "Sim, Enviar",
       orderCopied: "Pedido copiado!", logoutTitle: "Sair?",
@@ -1792,6 +1887,7 @@
   let ultimoPedidoSincronizado = {};
   let estoqueHistorico = null;
   let perfis = {};
+  let escalaTrabalho = [];
 
   const syncEl = document.getElementById("syncStatus");
   let syncTimeout = null;
@@ -1822,6 +1918,11 @@
     perfis = snapshot.val() || {};
     renderPerfil();
     renderHeaderAvatar();
+  });
+  onValue(escalaRef, (snapshot) => {
+    const dados = snapshot.val();
+    escalaTrabalho = Array.isArray(dados) ? dados.filter(item => item && item.nome && item.dia && item.horario) : [];
+    renderEscala();
   });
 
   onValue(pedidoRef, (snapshot) => {
@@ -2198,6 +2299,286 @@
 
   estoqueBg.addEventListener("click", (e) => { if (e.target === estoqueBg) estoqueBg.classList.remove("aberto"); });
 
+  /* ===== ESCALA DE TRABALHO ===== */
+  const scheduleBg = document.getElementById("scheduleBg");
+  const scheduleList = document.getElementById("scheduleList");
+  const scheduleDay = document.getElementById("scheduleDay");
+  const DIAS_ESCALA = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  const COLABORADORES = ["Thaissa", "Klaiver", "Bruno", "Leandro", "Karol", "Eduardo Oliveira", "Eduardo Pacheco", "Maike Baguncinha", "Marcos"];
+
+  function renderEscala() {
+    if (!scheduleList) return;
+    const scheduleName = document.getElementById("scheduleName");
+    const picker = document.getElementById("schedulePicker");
+    const pickerTrigger = document.getElementById("schedulePickerTrigger");
+    const pickerMenu = document.getElementById("schedulePickerMenu");
+    const nomeSelecionado = COLABORADORES.includes(scheduleName.value) ? scheduleName.value : COLABORADORES[0];
+    scheduleName.value = nomeSelecionado;
+    pickerTrigger.textContent = nomeSelecionado;
+    pickerMenu.innerHTML = "";
+    COLABORADORES.forEach(nome => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "schedule-picker-option";
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", String(nome === nomeSelecionado));
+      option.textContent = nome;
+      option.addEventListener("click", () => {
+        scheduleName.value = nome;
+        pickerTrigger.textContent = nome;
+        pickerMenu.querySelectorAll("[role=option]").forEach(item => item.setAttribute("aria-selected", String(item === option)));
+        picker.classList.remove("aberto");
+        pickerTrigger.setAttribute("aria-expanded", "false");
+      });
+      pickerMenu.appendChild(option);
+    });
+    [
+      { value: "scheduleStart", picker: "scheduleStartPicker", trigger: "scheduleStartTrigger", menu: "scheduleStartMenu", tipo: "inicio" },
+      { value: "scheduleEnd", picker: "scheduleEndPicker", trigger: "scheduleEndTrigger", menu: "scheduleEndMenu", tipo: "fim" }
+    ].forEach(config => {
+      const valueEl = document.getElementById(config.value);
+      const trigger = document.getElementById(config.trigger);
+      const menu = document.getElementById(config.menu);
+      if (!valueEl.value) valueEl.value = config.tipo === "inicio" ? "09:00" : "17:00";
+      trigger.value = valueEl.value === "__closing__" ? TRANSLATIONS[idiomaAtual].closingTime : valueEl.value;
+      menu.innerHTML = "";
+      const adicionarOpcao = (valor, texto) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "schedule-picker-option";
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", String(valor === valueEl.value));
+        option.textContent = texto;
+        option.addEventListener("click", () => {
+          valueEl.value = valor;
+          trigger.value = texto;
+          menu.querySelectorAll("[role=option]").forEach(item => item.setAttribute("aria-selected", String(item === option)));
+          document.getElementById(config.picker).classList.remove("aberto");
+          trigger.setAttribute("aria-expanded", "false");
+        });
+        menu.appendChild(option);
+      };
+      if (config.tipo === "fim") adicionarOpcao("__closing__", TRANSLATIONS[idiomaAtual].closingTime);
+      const inicioMinutos = config.tipo === "inicio" ? 7 * 60 : 0;
+      const fimMinutos = config.tipo === "inicio" ? 22 * 60 : 24 * 60 - 15;
+      for (let minutes = inicioMinutos; minutes <= fimMinutos; minutes += 15) {
+        const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+        const minute = String(minutes % 60).padStart(2, "0");
+        const horarioOpcao = `${hour}:${minute}`;
+        adicionarOpcao(horarioOpcao, horarioOpcao);
+      }
+    });
+    const scheduleArea = document.getElementById("scheduleArea");
+    const scheduleDayOptions = DIAS_ESCALA.map((dia, index) => ({ value: dia, label: TRANSLATIONS[idiomaAtual].days[index] }));
+    const scheduleAreaOptions = [
+      { value: "kitchen", label: TRANSLATIONS[idiomaAtual].kitchen },
+      { value: "floor", label: TRANSLATIONS[idiomaAtual].floor }
+    ];
+    const montarSeletor = (field, triggerId, menuId, options, fallback) => {
+      const fieldEl = document.getElementById(field);
+      const trigger = document.getElementById(triggerId);
+      const menu = document.getElementById(menuId);
+      if (!options.some(option => option.value === fieldEl.value)) fieldEl.value = fallback;
+      const selecionado = options.find(option => option.value === fieldEl.value);
+      trigger.textContent = selecionado.label;
+      menu.innerHTML = "";
+      options.forEach(optionData => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "schedule-picker-option";
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", String(optionData.value === fieldEl.value));
+        option.textContent = optionData.label;
+        option.addEventListener("click", () => {
+          fieldEl.value = optionData.value;
+          trigger.textContent = optionData.label;
+          menu.querySelectorAll("[role=option]").forEach(item => item.setAttribute("aria-selected", String(item === option)));
+          document.getElementById(triggerId.replace("Trigger", "Picker")).classList.remove("aberto");
+          trigger.setAttribute("aria-expanded", "false");
+        });
+        menu.appendChild(option);
+      });
+    };
+    montarSeletor("scheduleDay", "scheduleDayTrigger", "scheduleDayMenu", scheduleDayOptions, DIAS_ESCALA[0]);
+    montarSeletor("scheduleArea", "scheduleAreaTrigger", "scheduleAreaMenu", scheduleAreaOptions, "kitchen");
+    const areaDoTurno = item => item.area === "kitchen" || item.area === "floor" ? item.area : "unassigned";
+    const criarBlocoTurno = item => {
+      const shift = document.createElement("div");
+      shift.className = `schedule-shift ${areaDoTurno(item)}`;
+      const name = document.createElement("strong");
+      name.textContent = item.nome;
+      const time = document.createElement("span");
+      const isClosing = item.horario.includes("__closing__");
+      time.className = "schedule-time" + (isClosing ? " closing" : "");
+      time.textContent = item.horario.replace("__closing__", TRANSLATIONS[idiomaAtual].closingTime);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "\u00d7";
+      remove.setAttribute("aria-label", TRANSLATIONS[idiomaAtual].deleteShift);
+      remove.addEventListener("click", async () => {
+        const novaEscala = escalaTrabalho.filter((_, index) => index !== item.index);
+        try { await set(escalaRef, novaEscala); }
+        catch (error) { console.error(error); mostrarToast(TRANSLATIONS[idiomaAtual].offline, "erro"); }
+      });
+      shift.append(name, time, remove);
+      return shift;
+    };
+    scheduleList.innerHTML = "";
+    DIAS_ESCALA.forEach((dia, dayIndex) => {
+      const turnosDia = escalaTrabalho.map((item, index) => ({ ...item, index })).filter(item => item.dia === dia);
+      const card = document.createElement("section");
+      card.className = "schedule-day-card";
+      const heading = document.createElement("div");
+      heading.className = "schedule-day-heading";
+      const dayName = document.createElement("span");
+      dayName.textContent = TRANSLATIONS[idiomaAtual].days[dayIndex];
+      const count = document.createElement("span");
+      count.className = "schedule-day-count";
+      count.textContent = String(turnosDia.length);
+      heading.append(dayName, count);
+      const columns = document.createElement("div");
+      columns.className = "schedule-day-columns";
+      ["kitchen", "floor"].forEach(area => {
+        const grupo = document.createElement("section");
+        grupo.className = `schedule-sector-group ${area}`;
+        const title = document.createElement("div");
+        title.className = "schedule-sector-title";
+        title.textContent = TRANSLATIONS[idiomaAtual][area];
+        const shifts = document.createElement("div");
+        shifts.className = "schedule-sector-shifts";
+        const turnosSetor = turnosDia.filter(item => areaDoTurno(item) === area).sort((a, b) => a.nome.localeCompare(b.nome));
+        if (turnosSetor.length) turnosSetor.forEach(item => shifts.appendChild(criarBlocoTurno(item)));
+        else {
+          const vazio = document.createElement("div");
+          vazio.className = "schedule-off";
+          vazio.textContent = TRANSLATIONS[idiomaAtual].noShiftDay;
+          shifts.appendChild(vazio);
+        }
+        grupo.append(title, shifts);
+        columns.appendChild(grupo);
+      });
+      card.append(heading, columns);
+      scheduleList.appendChild(card);
+    });
+    const unassigned = escalaTrabalho.map((item, index) => ({ ...item, index })).filter(item => areaDoTurno(item) === "unassigned");
+    document.getElementById("scheduleUnassigned").hidden = unassigned.length === 0;
+    document.getElementById("unassignedShiftCount").textContent = String(unassigned.length);
+    const unassignedList = document.getElementById("scheduleUnassignedList");
+    unassignedList.innerHTML = "";
+    unassigned.forEach(item => unassignedList.appendChild(criarBlocoTurno(item)));
+  }
+
+  ["scheduleDayPicker", "scheduleAreaPicker"].forEach(id => {
+    const picker = document.getElementById(id);
+    const trigger = picker.querySelector(".schedule-picker-trigger");
+    trigger.addEventListener("click", event => {
+      event.stopPropagation();
+      const aberto = picker.classList.toggle("aberto");
+      trigger.setAttribute("aria-expanded", String(aberto));
+    });
+  });
+
+  document.getElementById("schedulePickerTrigger").addEventListener("click", event => {
+    event.stopPropagation();
+    const picker = document.getElementById("schedulePicker");
+    const aberto = picker.classList.toggle("aberto");
+    event.currentTarget.setAttribute("aria-expanded", String(aberto));
+  });
+  function normalizarHorarioDigitado(valor, ehInicio) {
+    const texto = String(valor || "").trim();
+    if (texto.toLocaleLowerCase() === TRANSLATIONS[idiomaAtual].closingTime.toLocaleLowerCase() || texto === "__closing__") {
+      return ehInicio ? null : "__closing__";
+    }
+    let hora, minuto;
+    if (/^\d{1,2}$/.test(texto)) { hora = Number(texto); minuto = 0; }
+    else if (/^\d{3,4}$/.test(texto)) {
+      const compacto = texto.padStart(4, "0");
+      hora = Number(compacto.slice(0, 2)); minuto = Number(compacto.slice(2));
+    } else {
+      const partes = texto.match(/^(\d{1,2}):(\d{1,2})$/);
+      if (!partes) return null;
+      hora = Number(partes[1]); minuto = Number(partes[2]);
+    }
+    if (hora < 0 || hora > 23 || minuto < 0 || minuto > 59 || minuto % 15 !== 0) return null;
+    if (ehInicio && (hora < 7 || hora > 22 || (hora === 22 && minuto > 0))) return null;
+    return `${String(hora).padStart(2, "0")}:${String(minuto).padStart(2, "0")}`;
+  }
+
+  [
+    { picker: "scheduleStartPicker", field: "scheduleStart", input: "scheduleStartTrigger", ehInicio: true },
+    { picker: "scheduleEndPicker", field: "scheduleEnd", input: "scheduleEndTrigger", ehInicio: false }
+  ].forEach(config => {
+    const picker = document.getElementById(config.picker);
+    const input = document.getElementById(config.input);
+    input.addEventListener("click", event => {
+      event.stopPropagation();
+      const aberto = picker.classList.toggle("aberto");
+      input.setAttribute("aria-expanded", String(aberto));
+    });
+    input.addEventListener("blur", () => {
+      const valor = normalizarHorarioDigitado(input.value, config.ehInicio);
+      if (valor) {
+        document.getElementById(config.field).value = valor;
+        input.value = valor === "__closing__" ? TRANSLATIONS[idiomaAtual].closingTime : valor;
+        input.removeAttribute("aria-invalid");
+      } else input.setAttribute("aria-invalid", "true");
+    });
+  });
+  document.addEventListener("click", event => {
+    document.querySelectorAll(".schedule-picker.aberto").forEach(picker => {
+      if (!picker.contains(event.target)) {
+        picker.classList.remove("aberto");
+        picker.querySelector(".schedule-picker-trigger").setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+
+  document.getElementById("menuSchedule").addEventListener("click", () => {
+    fecharSidebar();
+    setTimeout(() => { renderEscala(); scheduleBg.classList.add("aberto"); }, 250);
+  });
+  document.getElementById("btnScheduleClose").addEventListener("click", () => scheduleBg.classList.remove("aberto"));
+  scheduleBg.addEventListener("click", event => { if (event.target === scheduleBg) scheduleBg.classList.remove("aberto"); });
+  document.getElementById("scheduleForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const nome = document.getElementById("scheduleName").value;
+    const dia = scheduleDay.value;
+    const area = document.getElementById("scheduleArea").value;
+    const inicioInput = document.getElementById("scheduleStartTrigger");
+    const fimInput = document.getElementById("scheduleEndTrigger");
+    const inicio = normalizarHorarioDigitado(inicioInput.value, true);
+    const fim = normalizarHorarioDigitado(fimInput.value, false);
+    if (!inicio || !fim) {
+      if (!inicio) inicioInput.setAttribute("aria-invalid", "true");
+      if (!fim) fimInput.setAttribute("aria-invalid", "true");
+      mostrarToast(idiomaAtual === "pt" ? "Digite um hor\u00e1rio v\u00e1lido." : "Enter a valid time.", "erro");
+      return;
+    }
+    document.getElementById("scheduleStart").value = inicio;
+    document.getElementById("scheduleEnd").value = fim;
+    inicioInput.value = inicio;
+    fimInput.value = fim === "__closing__" ? TRANSLATIONS[idiomaAtual].closingTime : fim;
+    inicioInput.removeAttribute("aria-invalid");
+    fimInput.removeAttribute("aria-invalid");
+    const horario = `${inicio} - ${fim}`;
+    const novaEscala = [...escalaTrabalho, { nome, dia, area, horario }];
+    try {
+      await set(escalaRef, novaEscala);
+      event.currentTarget.reset();
+      document.getElementById("scheduleName").value = nome;
+      document.getElementById("schedulePickerTrigger").textContent = nome;
+      document.getElementById("scheduleStart").value = "09:00";
+      document.getElementById("scheduleEnd").value = "17:00";
+      document.getElementById("scheduleStartTrigger").value = "09:00";
+      document.getElementById("scheduleEndTrigger").value = "17:00";
+      scheduleDay.value = DIAS_ESCALA[0];
+      document.getElementById("scheduleDayTrigger").textContent = TRANSLATIONS[idiomaAtual].days[0];
+      document.getElementById("scheduleArea").value = "kitchen";
+      document.getElementById("scheduleAreaTrigger").textContent = TRANSLATIONS[idiomaAtual].kitchen;
+      document.getElementById("schedulePickerTrigger").focus();
+    } catch (error) { console.error(error); mostrarToast(TRANSLATIONS[idiomaAtual].offline, "erro"); }
+  });
+
   /* ===== PERFIL ===== */
   const profileBg = document.getElementById("profileBg");
   const profileName = document.getElementById("profileName");
@@ -2362,6 +2743,7 @@
       else if (confirmBg.classList.contains("aberto")) fecharConfirm();
       else if (repeatBg.classList.contains("aberto")) repeatBg.classList.remove("aberto");
       else if (logoutBg.classList.contains("aberto")) logoutBg.classList.remove("aberto");
+      else if (scheduleBg.classList.contains("aberto")) scheduleBg.classList.remove("aberto");
       else if (estoqueBg.classList.contains("aberto")) estoqueBg.classList.remove("aberto");
       else if (profileBg.classList.contains("aberto")) profileBg.classList.remove("aberto");
       else if (modalBg.classList.contains("aberto")) modalBg.classList.remove("aberto");
