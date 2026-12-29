@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+  <!DOCTYPE html>
   <html lang="en">
   <head>
   <meta charset="UTF-8">
@@ -1816,6 +1816,7 @@
       confirmAction: "Confirm", clearTitle: "Clear all items?", clearDesc: "Remove all selected items.",
       cancel: "Cancel", menu: "Menu", searchItems: "Search Items", stock: "Stock", stockDesc: "Last order status",
       home: "Home", staffHub: "Fabi's Grill \u00b7 Staff Hub", homeTitle: "What would you like to do?", homeDescription: "Choose an option to continue.", makeOrder: "Make an order", makeOrderDesc: "Open the supplies list and prepare an order.", viewScheduleDesc: "See the weekly shifts for Kitchen and Floor.",
+      scalePermissionDenied: "Firebase blocked saving the schedule. Check write permission for /escala_trabalho.", scaleNetworkError: "No connection to Firebase. Check the internet and try again.", scaleSaveError: "The schedule could not be saved. Check Firebase permissions and connection.",
       staffProfile: "Staff Profile", viewProfile: "View / Edit Profile", workSchedule: "Work Schedule", workScheduleDesc: "Weekly team shifts", viewSchedule: "View schedule", manageSchedule: "Manage schedule", collaborator: "Collaborator", day: "Day", department: "Sector", kitchen: "Kitchen", floor: "Floor", unassigned: "Unassigned", startTime: "Start time", endTime: "End time", closingTime: "Closing", weeklyView: "Weekly overview", noShiftDay: "No shift", addShift: "Add shift", noShifts: "No shifts added yet.", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], deleteShift: "Remove shift", comingSoon: "Coming soon", about: "About", logout: "Logout",
       welcome: "Welcome", enterName: "Enter your name", attention: "Attention", repeatTitle: "Repeat Items?",
       repeatDesc: "Items already ordered in the last order:", review: "Review", confirmSend: "Yes, Send",
@@ -1831,6 +1832,7 @@
       confirmAction: "Confirmar", clearTitle: "Limpar todos os itens?", clearDesc: "Remover todos os itens selecionados.",
       cancel: "Cancelar", menu: "Menu", searchItems: "Buscar Itens", stock: "Estoque", stockDesc: "Último pedido",
       home: "In\u00edcio", staffHub: "Fabi's Grill \u00b7 \u00c1rea da equipe", homeTitle: "O que voc\u00ea quer fazer?", homeDescription: "Escolha uma op\u00e7\u00e3o para continuar.", makeOrder: "Fazer pedido", makeOrderDesc: "Abrir a lista de produtos e preparar um pedido.", viewScheduleDesc: "Consultar os turnos semanais da Cozinha e do Floor.",
+      scalePermissionDenied: "O Firebase bloqueou o salvamento. Verifique a permiss\u00e3o de escrita em /escala_trabalho.", scaleNetworkError: "Sem conex\u00e3o com o Firebase. Verifique a internet e tente novamente.", scaleSaveError: "N\u00e3o foi poss\u00edvel salvar a escala. Verifique as permiss\u00f5es e a conex\u00e3o do Firebase.",
       staffProfile: "Perfil do Staff", viewProfile: "Ver / Editar Perfil", workSchedule: "Escala de Trabalho", workScheduleDesc: "Turnos semanais da equipe", viewSchedule: "Visualizar escala", manageSchedule: "Gerenciar escala", collaborator: "Colaborador", day: "Dia", department: "Setor", kitchen: "Cozinha", floor: "Floor", unassigned: "Sem setor", startTime: "In\u00edcio", endTime: "Fim", closingTime: "Fechamento", weeklyView: "Vis\u00e3o semanal", noShiftDay: "Sem turno", addShift: "Adicionar turno", noShifts: "Nenhum turno cadastrado ainda.", days: ["Segunda-feira", "Ter\u00e7a-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "S\u00e1bado", "Domingo"], deleteShift: "Remover turno", comingSoon: "Em breve", about: "Sobre", logout: "Sair",
       welcome: "Bem-vindo", enterName: "Digite seu nome", attention: "Atenção", repeatTitle: "Itens Repetidos?",
       repeatDesc: "Itens já pedidos no último pedido:", review: "Revisar", confirmSend: "Sim, Enviar",
@@ -2369,6 +2371,16 @@
   const SCHEDULE_MANAGER_NAME = "Leandro";
   let scheduleMode = "view";
 
+  function mostrarErroEscala(error) {
+    console.error("Falha ao salvar escala no Firebase:", error);
+    const codigo = String(error?.code || "").toLowerCase();
+    const detalhe = String(error?.message || "").toLowerCase();
+    const permissionDenied = codigo.includes("permission") || detalhe.includes("permission_denied") || detalhe.includes("doesn't have permission");
+    const networkError = !navigator.onLine || codigo.includes("network") || codigo.includes("disconnected") || detalhe.includes("network error");
+    const chave = permissionDenied ? "scalePermissionDenied" : networkError ? "scaleNetworkError" : "scaleSaveError";
+    mostrarToast(TRANSLATIONS[idiomaAtual][chave], "erro");
+  }
+
   function isScheduleManager() {
     const staffName = (localStorage.getItem("fabis_staff_name") || "").trim().toLocaleLowerCase();
     return staffName === SCHEDULE_MANAGER_NAME.toLocaleLowerCase();
@@ -2500,7 +2512,7 @@
           if (!isScheduleManager()) return;
           const novaEscala = escalaTrabalho.filter((_, index) => index !== item.index);
           try { await set(escalaRef, novaEscala); }
-          catch (error) { console.error(error); mostrarToast(TRANSLATIONS[idiomaAtual].offline, "erro"); }
+          catch (error) { mostrarErroEscala(error); }
         });
         shift.appendChild(remove);
       }
@@ -2662,7 +2674,7 @@
       document.getElementById("scheduleArea").value = "kitchen";
       document.getElementById("scheduleAreaTrigger").textContent = TRANSLATIONS[idiomaAtual].kitchen;
       document.getElementById("schedulePickerTrigger").focus();
-    } catch (error) { console.error(error); mostrarToast(TRANSLATIONS[idiomaAtual].offline, "erro"); }
+    } catch (error) { mostrarErroEscala(error); }
   });
 
   /* ===== PERFIL ===== */
